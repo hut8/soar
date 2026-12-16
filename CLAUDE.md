@@ -46,6 +46,8 @@ SOAR is a comprehensive aircraft tracking and club management system built with:
   # migrations/2026-01-30-123456-0000_add_index/metadata.toml
   run_in_transaction = false
   ```
+  A `CONCURRENTLY` statement must also be the **only** statement in its `up.sql`/`down.sql`: Postgres runs a multi-statement batch in an implicit transaction, so it fails even with `run_in_transaction = false`.
+- **Migration versions must be unique** - The version is everything before the first `_` in the directory name. If two migrations share one, Diesel silently runs only one of them.
 
 ### SERVER ACCESS AND DEPLOYMENT
 - You are running on the staging server. The staging server is named "supervillain". You can always run commands that do not modify anything. Ask before running commands that modify something.
