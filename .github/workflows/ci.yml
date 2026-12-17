@@ -830,88 +830,94 @@ jobs:
         run: |
           rm -f ~/.ssh/id_rsa
 
-  build-release-arm64:
-    name: Build Release Binary (ARM64 Static musl)
-    runs-on: ubuntu-22.04
-
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v6
-        with:
-          fetch-depth: 0
-
-      - name: Setup Bun
-        uses: oven-sh/setup-bun@v2
-
-      - name: Install web dependencies
-        working-directory: ./web
-        run: bun install --frozen-lockfile
-
-      - name: Build SvelteKit project
-        working-directory: ./web
-        env:
-          SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
-          SENTRY_ORG: ${{ secrets.SENTRY_ORG }}
-          SENTRY_PROJECT: ${{ secrets.SENTRY_PROJECT }}
-        run: bun run build
-
-      - name: Install Rust toolchain
-        uses: actions-rust-lang/setup-rust-toolchain@v1
-        with:
-          target: aarch64-unknown-linux-musl
-          cache: false  # Disable built-in cache; cross builds inside Docker so host-only cache is useless
-
-      - name: Setup Rust cache
-        uses: Swatinem/rust-cache@v2
-        with:
-          cache-on-failure: true
-          shared-key: "release-build-arm64-musl"
-          save-if: ${{ github.ref == 'refs/heads/main' }}
-          cache-all-crates: true
-
-      - name: Install cross
-        uses: taiki-e/install-action@v2
-        with:
-          tool: cross@0.2.5
-
-      - name: Log in to GHCR (for custom cross image)
-        uses: docker/login-action@v4
-        with:
-          registry: ghcr.io
-          username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Build static release binary (ARM64)
-        env:
-          CROSS_CONTAINER_ENGINE: docker
-          # Mount host cargo cache into cross container so cached crate downloads are reused
-          CROSS_CONTAINER_OPTS: "-v /home/runner/.cargo/registry:/root/.cargo/registry -v /home/runner/.cargo/git:/root/.cargo/git"
-          SKIP_WEB_BUILD: "1"
-          RUSTFLAGS: "--cfg tokio_unstable -C target-feature=+crt-static -C link-arg=-static -C force-frame-pointers=yes"
-        run: cross build --release --target aarch64-unknown-linux-musl --features bundled-postgres
-
-      - name: Create binary archive
-        run: |
-          rm -rf release
-          mkdir -p release
-          cp target/aarch64-unknown-linux-musl/release/soar release/
-          tar -czf soar-linux-arm64.tar.gz -C release .
-
-      - name: Upload release binary
-        uses: actions/upload-artifact@v7
-        with:
-          name: soar-linux-arm64
-          path: soar-linux-arm64.tar.gz
-          retention-days: 30
-
-      - name: Show binary info
-        run: |
-          ls -lh target/aarch64-unknown-linux-musl/release/soar
-          file target/aarch64-unknown-linux-musl/release/soar
+  # OUT OF SERVICE (2026-12): the ARM64 binary was only used by the "radar" ADS-B
+  # receiver host, which is out of service and will be for a while. The build is slow,
+  # so it is commented out. Uncomment it when bringing radar back: the radar deploy jobs
+  # below need it. For a one-off ARM64 binary, run build-arm64.yml manually.
+  #
+  # build-release-arm64:
+  #   name: Build Release Binary (ARM64 Static musl)
+  #   runs-on: ubuntu-22.04
+  #
+  #   steps:
+  #     - name: Checkout code
+  #       uses: actions/checkout@v6
+  #       with:
+  #         fetch-depth: 0
+  #
+  #     - name: Setup Bun
+  #       uses: oven-sh/setup-bun@v2
+  #
+  #     - name: Install web dependencies
+  #       working-directory: ./web
+  #       run: bun install --frozen-lockfile
+  #
+  #     - name: Build SvelteKit project
+  #       working-directory: ./web
+  #       env:
+  #         SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
+  #         SENTRY_ORG: ${{ secrets.SENTRY_ORG }}
+  #         SENTRY_PROJECT: ${{ secrets.SENTRY_PROJECT }}
+  #       run: bun run build
+  #
+  #     - name: Install Rust toolchain
+  #       uses: actions-rust-lang/setup-rust-toolchain@v1
+  #       with:
+  #         target: aarch64-unknown-linux-musl
+  #         cache: false  # Disable built-in cache; cross builds inside Docker so host-only cache is useless
+  #
+  #     - name: Setup Rust cache
+  #       uses: Swatinem/rust-cache@v2
+  #       with:
+  #         cache-on-failure: true
+  #         shared-key: "release-build-arm64-musl"
+  #         save-if: ${{ github.ref == 'refs/heads/main' }}
+  #         cache-all-crates: true
+  #
+  #     - name: Install cross
+  #       uses: taiki-e/install-action@v2
+  #       with:
+  #         tool: cross@0.2.5
+  #
+  #     - name: Log in to GHCR (for custom cross image)
+  #       uses: docker/login-action@v4
+  #       with:
+  #         registry: ghcr.io
+  #         username: ${{ github.actor }}
+  #         password: ${{ secrets.GITHUB_TOKEN }}
+  #
+  #     - name: Build static release binary (ARM64)
+  #       env:
+  #         CROSS_CONTAINER_ENGINE: docker
+  #         # Mount host cargo cache into cross container so cached crate downloads are reused
+  #         CROSS_CONTAINER_OPTS: "-v /home/runner/.cargo/registry:/root/.cargo/registry -v /home/runner/.cargo/git:/root/.cargo/git"
+  #         SKIP_WEB_BUILD: "1"
+  #         RUSTFLAGS: "--cfg tokio_unstable -C target-feature=+crt-static -C link-arg=-static -C force-frame-pointers=yes"
+  #       run: cross build --release --target aarch64-unknown-linux-musl --features bundled-postgres
+  #
+  #     - name: Create binary archive
+  #       run: |
+  #         rm -rf release
+  #         mkdir -p release
+  #         cp target/aarch64-unknown-linux-musl/release/soar release/
+  #         tar -czf soar-linux-arm64.tar.gz -C release .
+  #
+  #     - name: Upload release binary
+  #       uses: actions/upload-artifact@v7
+  #       with:
+  #         name: soar-linux-arm64
+  #         path: soar-linux-arm64.tar.gz
+  #         retention-days: 30
+  #
+  #     - name: Show binary info
+  #       run: |
+  #         ls -lh target/aarch64-unknown-linux-musl/release/soar
+  #         file target/aarch64-unknown-linux-musl/release/soar
 
   # OUT OF SERVICE (2026-12): the "radar" ADS-B receiver host is gone, so its two
-  # deploy jobs are commented out. To bring radar back, uncomment them along with the
-  # radar sections of infrastructure/soar-deploy and infrastructure/sudoers.d/soar.
+  # deploy jobs are commented out. To bring radar back, uncomment them along with
+  # build-release-arm64 above and the radar sections of
+  # infrastructure/soar-deploy and infrastructure/sudoers.d/soar.
   #
   # deploy-radar-staging:
   #   name: Deploy Radar (Staging)
