@@ -167,7 +167,7 @@ static MANUFACTURER_MAPPINGS: LazyLock<Vec<ManufacturerMapping>> = LazyLock::new
     ];
 
     // Sort by pattern length descending so longest match wins
-    mappings.sort_by(|a, b| b.pattern.len().cmp(&a.pattern.len()));
+    mappings.sort_by_key(|m| std::cmp::Reverse(m.pattern.len()));
     mappings
 });
 

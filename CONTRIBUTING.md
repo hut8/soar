@@ -19,7 +19,7 @@ Before you start, ensure you have the following installed:
 
 ### Required Tools
 
-1. **Rust** (latest stable)
+1. **Rust** (rustup installs the version pinned in `rust-toolchain.toml`)
    ```bash
    curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
    source ~/.cargo/env

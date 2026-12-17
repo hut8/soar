@@ -50,7 +50,7 @@ The CI workflow consists of several jobs that run in sequence:
 - **Dependencies**: Requires SvelteKit build artifacts
 - **Steps**:
   - Download web build artifacts
-  - Install Rust toolchain with clippy and rustfmt
+  - Install the Rust toolchain pinned in `rust-toolchain.toml`, with clippy and rustfmt
   - Check code formatting with `cargo fmt --check`
   - Run Clippy linter with `cargo clippy`
   - Run Rust tests with `cargo test`

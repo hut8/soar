@@ -120,23 +120,16 @@ fn configure_musl_static_linking() {
 /// - `env!("VERGEN_GIT_DESCRIBE")` - Full version with git metadata
 /// - `env!("VERGEN_GIT_SHA")` - Commit SHA
 fn generate_version_info() {
-    use vergen_git2::{BuildBuilder, CargoBuilder, Emitter, Git2Builder};
+    use vergen_git2::{Build, Cargo, Emitter, Git2};
 
-    let build = BuildBuilder::default()
-        .build_timestamp(true)
-        .build()
-        .expect("Failed to configure build info");
+    let build = Build::builder().build_timestamp(true).build();
 
-    let cargo = CargoBuilder::default()
-        .target_triple(true)
-        .build()
-        .expect("Failed to configure cargo info");
+    let cargo = Cargo::builder().target_triple(true).build();
 
-    let git2 = Git2Builder::default()
+    let git2 = Git2::builder()
         .describe(true, true, None) // Enable describe with dirty flag, no pattern match
         .sha(true) // Include commit SHA
-        .build()
-        .expect("Failed to configure git info");
+        .build();
 
     Emitter::default()
         .add_instructions(&build)
