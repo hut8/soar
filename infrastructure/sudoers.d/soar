@@ -25,6 +25,7 @@ soar ALL=(root) NOPASSWD: /usr/local/bin/soar-deploy /tmp/soar/deploy/*
 # Allow soar user to execute the deployment script with environment argument
 soar ALL=(root) NOPASSWD: /usr/local/bin/soar-deploy staging /tmp/soar/deploy/*
 soar ALL=(root) NOPASSWD: /usr/local/bin/soar-deploy production /tmp/soar/deploy/*
-soar ALL=(root) NOPASSWD: /usr/local/bin/soar-deploy radar /tmp/soar/deploy/*
-soar ALL=(root) NOPASSWD: /usr/local/bin/soar-deploy radar-staging /tmp/soar/deploy/*
-soar ALL=(root) NOPASSWD: /usr/local/bin/soar-deploy radar-production /tmp/soar/deploy/*
+# Out of service: the radar host is gone
+# soar ALL=(root) NOPASSWD: /usr/local/bin/soar-deploy radar /tmp/soar/deploy/*
+# soar ALL=(root) NOPASSWD: /usr/local/bin/soar-deploy radar-staging /tmp/soar/deploy/*
+# soar ALL=(root) NOPASSWD: /usr/local/bin/soar-deploy radar-production /tmp/soar/deploy/*

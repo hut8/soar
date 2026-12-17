@@ -181,6 +181,8 @@ ssh soar@your-server "sudo /usr/local/bin/soar-deploy $DEPLOY_DIR"
 
 ## ADS-B Ingester Deployment
 
+> **Out of service (December 2026):** the `radar` host is gone, so anything below that connects to `radar:41365` will not work. Its deploy jobs in `ci.yml` and the radar environments in `soar-deploy` are commented out.
+
 The ADS-B ingester (`soar ingest-adsb`) now runs directly on the production and staging servers, simplifying the deployment architecture.
 
 ### Overview

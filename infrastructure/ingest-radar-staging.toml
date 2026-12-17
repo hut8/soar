@@ -1,3 +1,5 @@
+# OUT OF SERVICE (2026-12): the "radar" host is gone and this file is no longer
+# deployed. Kept for reference.
 # Ingest configuration for the "radar" host → STAGING (supervillain)
 #
 # This runs soar-ingest locally on radar, connecting to readsb on localhost.
