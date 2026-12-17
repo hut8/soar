@@ -588,6 +588,7 @@ If the deployment script fails due to permissions:
 - The `soar` user can only execute `/usr/local/bin/soar-deploy` with sudo
 - The deployment script validates input and provides detailed logging
 - All deployment artifacts are stored in `/tmp/soar/deploy/` with limited retention
+- `pull-data` downloads are stored in `/tmp/soar/data-YYYYMMDD` and `/tmp/soar/airspaces-YYYYMMDD` (under `/tmp/soar/staging/` on staging); once each run's downloads and load have finished, only the last 7 days are kept
 - Binary backups are kept for rollback purposes
 - Old deployment directories and backups are automatically cleaned up
 
