@@ -16,7 +16,7 @@ use crate::aircraft_types::{AircraftCategory, EngineType};
 use crate::manufacturer_names::normalize_aircraft_model;
 use crate::ogn_aprs_aircraft::AdsbEmitterCategory;
 
-const DDB_URL_GLIDERNET: &str = "http://ddb.glidernet.org/download/?j=1";
+const DDB_URL_GLIDERNET: &str = "https://ddb.glidernet.org/download/?j=1";
 const DDB_URL_GLIDERNET_WORKERS: &str =
     "https://ddb-glidernet-download.davis-chappins.workers.dev/ddb.json";
 const DDB_URL_FLARMNET: &str = "https://www.flarmnet.org/files/ddb.json";
