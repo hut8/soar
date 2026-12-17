@@ -128,7 +128,7 @@ impl OpenAipClient {
         let data: AirspacesResponse = serde_json::from_str(&response_text).with_context(|| {
             format!(
                 "Failed to parse OpenAIP API response. Response: {}",
-                &response_text.chars().take(1000).collect::<String>()
+                response_text.chars().take(1000).collect::<String>()
             )
         })?;
 

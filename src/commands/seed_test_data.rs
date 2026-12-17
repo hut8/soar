@@ -1,8 +1,5 @@
 use anyhow::{Context, Result};
-use argon2::{
-    Argon2,
-    password_hash::{PasswordHasher, SaltString, rand_core::OsRng},
-};
+use argon2::{Argon2, password_hash::PasswordHasher};
 use diesel::prelude::*;
 use diesel::r2d2::{ConnectionManager, Pool};
 use fake::Fake;
@@ -86,10 +83,9 @@ pub async fn handle_seed_test_data(pool: &PgPool) -> Result<()> {
 /// Hash a password using Argon2 (matching the production authentication system)
 fn hash_password(password: &str) -> Result<String> {
     let argon2 = Argon2::default();
-    let salt = SaltString::generate(&mut OsRng);
 
     let password_hash = argon2
-        .hash_password(password.as_bytes(), &salt)
+        .hash_password(password.as_bytes())
         .map_err(|e| anyhow::anyhow!("Failed to hash password: {}", e))?;
 
     Ok(password_hash.to_string())

@@ -8,7 +8,7 @@ description: Complete development environment setup for GitHub Copilot integrati
 
 prerequisites:
   - name: Rust Toolchain
-    version: "latest stable"
+    version: "pinned in rust-toolchain.toml"
     install: |
       curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
     verify: rustc --version

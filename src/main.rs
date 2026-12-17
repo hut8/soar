@@ -856,12 +856,12 @@ async fn main() -> Result<()> {
         if !dsn.is_empty() {
             let guard = sentry::init((
                 dsn,
-                sentry::ClientOptions {
-                    release: Some(std::borrow::Cow::Borrowed(env!("VERGEN_GIT_DESCRIBE"))),
-                    environment: Some(std::borrow::Cow::Owned(soar_env.clone())),
+                sentry::ClientOptions::new()
+                    .release(env!("VERGEN_GIT_DESCRIBE"))
+                    .environment(soar_env.clone())
                     // Sample rate for performance tracing (transactions), not error capture
-                    traces_sample_rate: if is_production { 0.01 } else { 0.1 },
-                    before_send: Some(std::sync::Arc::new(move |mut event| {
+                    .traces_sample_rate(if is_production { 0.01 } else { 0.1 })
+                    .before_send(move |mut event| {
                         // Filter out transient database errors (e.g. during PostgreSQL restarts)
                         const TRANSIENT_PATTERNS: &[&str] = &[
                             "the database system is shutting down",
@@ -1004,9 +1004,7 @@ async fn main() -> Result<()> {
 
                             return Some(event);
                         }
-                    })),
-                    ..Default::default()
-                },
+                    }),
             ));
             info!("Sentry initialized for environment: {}", soar_env);
             Some(guard)
@@ -1135,15 +1133,19 @@ async fn main() -> Result<()> {
     // `log` crate events to tracing. We use both `pprof=warn` and `log=warn` to suppress
     // the pprof crate's "starting/stopping cpu profiler" INFO-level messages
 
-    // Create sentry-tracing layer to forward errors/warnings to Sentry
-    // ERROR -> Sentry events, WARN/INFO -> breadcrumbs for context
-    let sentry_layer = sentry_tracing::layer().event_filter(|metadata| match metadata.level() {
-        &tracing::Level::ERROR => sentry_tracing::EventFilter::Event,
-        &tracing::Level::WARN | &tracing::Level::INFO => sentry_tracing::EventFilter::Breadcrumb,
-        _ => sentry_tracing::EventFilter::Ignore,
-    });
-
-    let registry = tracing_subscriber::registry().with(sentry_layer);
+    // Create sentry-tracing layers to forward errors/warnings to Sentry
+    // ERROR -> Sentry events, WARN/INFO -> breadcrumbs for context, INFO and above spans -> traces
+    let registry = tracing_subscriber::registry()
+        .with(sentry_tracing::SpanLayer::new().with_filter(filter::LevelFilter::INFO))
+        .with(
+            sentry_tracing::BreadcrumbLayer::new().with_filter(filter::filter_fn(|metadata| {
+                matches!(
+                    *metadata.level(),
+                    tracing::Level::WARN | tracing::Level::INFO
+                )
+            })),
+        )
+        .with(sentry_tracing::ErrorLayer::new().with_filter(filter::LevelFilter::ERROR));
 
     let fmt_layer = filter::Filtered::new(
         tracing_subscriber::fmt::layer().event_format(log_format::TargetFirstFormat),
