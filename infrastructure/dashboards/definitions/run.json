@@ -50,7 +50,6 @@
     "aircraft-pipeline-stages",
     "ogn-messages-processed-from-socket",
     "ogn-socket-processing-errors",
-    "fixes-skipped-by-aircraft-type",
     "socket-router-throughput",
     {
       "row": "Data Ingestion Pipelines"
