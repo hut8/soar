@@ -17,12 +17,12 @@
 		receiverLatitude,
 		receiverLongitude,
 		height = '500px'
-	} = $props<{
+	}: {
 		receiverId: string;
 		receiverLatitude: number;
 		receiverLongitude: number;
 		height?: string;
-	}>();
+	} = $props();
 
 	let mapContainer: HTMLDivElement;
 	let map: maplibregl.Map | null = null;

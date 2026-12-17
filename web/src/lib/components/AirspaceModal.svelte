@@ -3,10 +3,13 @@
 	import type { Airspace } from '$lib/types';
 
 	// Props
-	let { showModal = $bindable(), selectedAirspace = $bindable() } = $props<{
+	let {
+		showModal = $bindable(),
+		selectedAirspace = $bindable()
+	}: {
 		showModal: boolean;
 		selectedAirspace: Airspace | null;
-	}>();
+	} = $props();
 
 	function closeModal() {
 		showModal = false;
@@ -121,13 +124,13 @@
 								</div>
 							</div>
 
-							{#if selectedAirspace.properties.country_code}
+							{#if selectedAirspace.properties.countryCode}
 								<div>
 									<dt class="text-sm font-medium text-surface-600 dark:text-surface-400">
 										Country
 									</dt>
 									<dd class="mt-1 font-mono text-sm">
-										{selectedAirspace.properties.country_code}
+										{selectedAirspace.properties.countryCode}
 									</dd>
 								</div>
 							{/if}

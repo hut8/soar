@@ -3,23 +3,24 @@
 	import type { Airport, RunwayEnd } from '$lib/types';
 
 	// Props
-	let { showModal = $bindable(), selectedAirport = $bindable() } = $props<{
+	let {
+		showModal = $bindable(),
+		selectedAirport = $bindable()
+	}: {
 		showModal: boolean;
 		selectedAirport: Airport | null;
-	}>();
+	} = $props();
 
 	function closeModal() {
 		showModal = false;
 		selectedAirport = null;
 	}
 
-	function formatCoordinates(lat: string | null, lng: string | null): string {
-		if (!lat || !lng) return 'Unknown';
-		const latNum = parseFloat(lat);
-		const lngNum = parseFloat(lng);
-		const latDir = latNum >= 0 ? 'N' : 'S';
-		const lngDir = lngNum >= 0 ? 'E' : 'W';
-		return `${Math.abs(latNum).toFixed(4)}°${latDir}, ${Math.abs(lngNum).toFixed(4)}°${lngDir}`;
+	function formatCoordinates(lat: number | null, lng: number | null): string {
+		if (lat === null || lng === null) return 'Unknown';
+		const latDir = lat >= 0 ? 'N' : 'S';
+		const lngDir = lng >= 0 ? 'E' : 'W';
+		return `${Math.abs(lat).toFixed(4)}°${latDir}, ${Math.abs(lng).toFixed(4)}°${lngDir}`;
 	}
 
 	function formatElevation(elevationFt: number | null): string {

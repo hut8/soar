@@ -17,12 +17,17 @@
 		| 'down-left'
 		| 'down-right';
 
-	let { targetAircraft, deviceOrientation, settings, onDismiss } = $props<{
+	let {
+		targetAircraft,
+		deviceOrientation,
+		settings,
+		onDismiss
+	}: {
 		targetAircraft: ARAircraftPosition;
 		deviceOrientation: ARDeviceOrientation;
 		settings: ARSettings;
 		onDismiss: () => void;
-	}>();
+	} = $props();
 
 	// Calculate relative bearing from device heading to aircraft
 	// Normalize to -180 to 180

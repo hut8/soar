@@ -8,11 +8,11 @@
 		settings = $bindable(),
 		onSettingsClick,
 		onListClick
-	} = $props<{
+	}: {
 		settings: ARSettings;
 		onSettingsClick?: () => void;
 		onListClick?: () => void;
-	}>();
+	} = $props();
 
 	let showRangeModal = $state(false);
 </script>

@@ -6,10 +6,13 @@
 	const STEP = 10;
 	const TICK_MARKS = [10, 50, 100, 150, 200, 250];
 
-	let { rangeNm = $bindable(), onClose } = $props<{
+	let {
+		rangeNm = $bindable(),
+		onClose
+	}: {
 		rangeNm: number;
 		onClose: () => void;
-	}>();
+	} = $props();
 
 	function increaseRange() {
 		rangeNm = Math.min(MAX_RANGE, rangeNm + STEP);

@@ -120,8 +120,7 @@ export class RunwayLayerManager {
 		// Check if sources exist
 		const existingSource = this.map.getSource(SOURCE_ID) as maplibregl.GeoJSONSource | undefined;
 		const existingEndpointsSource = this.map.getSource(ENDPOINTS_SOURCE_ID) as
-			| maplibregl.GeoJSONSource
-			| undefined;
+			maplibregl.GeoJSONSource | undefined;
 
 		if (existingSource && existingEndpointsSource) {
 			// Update existing sources
