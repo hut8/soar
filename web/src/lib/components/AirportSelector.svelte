@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { Combobox } from '@skeletonlabs/skeleton-svelte';
 	import { onMount, onDestroy } from 'svelte';
-	import { serverCall } from '$lib/api/server';
+	import { serverCall } from '$lib/api/client';
 	import type { Airport, DataListResponse, DataResponse } from '$lib/types';
 	import { getLogger } from '$lib/logging';
 

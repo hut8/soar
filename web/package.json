@@ -21,10 +21,11 @@
 	},
 	"devDependencies": {
 		"@playwright/test": "^1.66.0",
-		"@sentry/vite-plugin": "^5.1.1",
-		"@skeletonlabs/skeleton-svelte": "^4.12.1",
-		"@sveltejs/adapter-static": "^3.0.10",
-		"@sveltejs/kit": "^2.53.4",
+		"@sentry/vite-plugin": "^11.27.0",
+		"@skeletonlabs/skeleton-svelte": "^5.0.7",
+		"@sveltejs/adapter-static": "^4.0.1",
+		"@sveltejs/kit": "^3.5.3",
+		"@sveltejs/ts-content-mapper": "^0.2.1",
 		"@sveltejs/vite-plugin-svelte": "^7.3.3",
 		"@tailwindcss/forms": "^0.5.9",
 		"@tailwindcss/postcss": "^4.3.5",
@@ -34,16 +35,16 @@
 		"@types/plotly.js": "^3.0.16",
 		"oxlint": "^1.98.0",
 		"prettier": "^3.10.3",
-		"prettier-plugin-svelte": "^3.5.1",
+		"prettier-plugin-svelte": "^4.2.0",
 		"prettier-plugin-tailwindcss": "^0.8.1",
 		"rollup-plugin-external-globals": "^0.13.0",
 		"svelte": "^5.61.0",
 		"svelte-check": "^4.8.0",
 		"tailwindcss": "^4.3",
-		"typescript": "^5.9.3",
+		"typescript": "^7.1.2",
 		"vite": "^8.4.3",
 		"vite-plugin-devtools-json": "^1.1.2",
-		"vite-plugin-static-copy": "^3.2.0"
+		"vite-plugin-static-copy": "^4.1.1"
 	},
 	"dependencies": {
 		"@deck.gl/core": "^9.4.2",
@@ -51,15 +52,15 @@
 		"@deck.gl/mapbox": "^9.4.2",
 		"@googlemaps/js-api-loader": "^2.1.3",
 		"@logtape/logtape": "^2.4.3",
-		"@lucide/svelte": "^0.577.0",
-		"@sentry/sveltekit": "^10.42.0",
-		"@skeletonlabs/skeleton": "^4.12.1",
+		"@lucide/svelte": "^1.91.0",
+		"@sentry/sveltekit": "^11.27.0",
+		"@skeletonlabs/skeleton": "^5.0.7",
 		"@skeletonlabs/tw-plugin": "^0.4.1",
 		"autoprefixer": "^10.7.1",
 		"cesium": "^1.148.1",
 		"country-flag-icons": "^1.6.20",
 		"dayjs": "^1.11.23",
-		"maplibre-gl": "^5.19.0",
-		"plotly.js-dist-min": "^3.4.0"
+		"maplibre-gl": "^6.22.0",
+		"plotly.js-dist-min": "^4.3.1"
 	}
 }

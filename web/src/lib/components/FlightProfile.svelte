@@ -173,6 +173,7 @@
 				responsive: true,
 				displayModeBar: true,
 				displaylogo: false,
+				showSendToCloud: false, // On by default since Plotly 4; would upload flight data
 				modeBarButtonsToRemove: ['pan2d', 'lasso2d', 'select2d', 'zoom2d', 'zoomIn2d', 'zoomOut2d'],
 				scrollZoom: false
 			};

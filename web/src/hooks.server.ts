@@ -1,6 +1,6 @@
 // Server-side hooks for static adapter with API proxying
 // Sentry error tracking is handled client-side only
-import type { Handle, HandleServerError } from '@sveltejs/kit';
+import type { Handle, HandleServerError } from '@sveltejs/kit/hooks';
 
 // Proxy /data/* requests to the Rust backend
 // This is needed for E2E tests and preview mode (vite proxy only works in dev)

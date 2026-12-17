@@ -14,7 +14,7 @@
 	} from '@lucide/svelte';
 	import { auth } from '$lib/stores/auth';
 	import { Progress, SegmentedControl } from '@skeletonlabs/skeleton-svelte';
-	import { serverCall } from '$lib/api/server';
+	import { serverCall } from '$lib/api/client';
 	import { GOOGLE_MAPS_API_KEY } from '$lib/config';
 	import { setOptions, importLibrary } from '@googlemaps/js-api-loader';
 	import { getLogger } from '$lib/logging';
@@ -598,7 +598,7 @@
 							<tr>
 								<td>
 									<a
-										href={resolve(`/clubs/${club.id}`)}
+										href={resolve(`clubs/${club.id}`)}
 										class="anchor font-medium text-primary-500 hover:text-primary-600"
 									>
 										{club.name}
@@ -606,8 +606,9 @@
 									{#if club.status === 'pending'}
 										<span
 											class="ml-2 inline-block rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-800 dark:bg-amber-900 dark:text-amber-200"
-											>Pending</span
 										>
+											Pending
+										</span>
 									{/if}
 								</td>
 								<td>
@@ -619,7 +620,7 @@
 								<td>
 									{#if club.homeBaseAirportIdent}
 										<a
-											href={resolve(`/airports/${club.homeBaseAirportId}`)}
+											href={resolve(`airports/${club.homeBaseAirportId}`)}
 											target="_blank"
 											rel="noopener noreferrer"
 											class="flex items-center gap-1 anchor font-mono text-sm text-primary-500 hover:text-primary-600"
@@ -651,7 +652,7 @@
 								{/if}
 								<td>
 									<a
-										href={resolve(`/clubs/${club.id}`)}
+										href={resolve(`clubs/${club.id}`)}
 										class="preset-tonal-surface-500 btn flex items-center gap-1 btn-sm"
 									>
 										<ExternalLink class="h-3 w-3" />
@@ -682,7 +683,7 @@
 					>
 						<div class="flex items-center gap-2">
 							<a
-								href={resolve(`/clubs/${club.id}`)}
+								href={resolve(`clubs/${club.id}`)}
 								class="relative z-10 anchor font-semibold text-primary-500 hover:text-primary-600"
 							>
 								{club.name}
@@ -690,12 +691,13 @@
 							{#if club.status === 'pending'}
 								<span
 									class="inline-block rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-800 dark:bg-amber-900 dark:text-amber-200"
-									>Pending</span
 								>
+									Pending
+								</span>
 							{/if}
 						</div>
 						<a
-							href={resolve(`/clubs/${club.id}`)}
+							href={resolve(`clubs/${club.id}`)}
 							class="relative z-10 flex-shrink-0"
 							title="View club details"
 						>
@@ -716,7 +718,7 @@
 								<span class="text-surface-600-300-token">
 									Airport:
 									<a
-										href={resolve(`/airports/${club.homeBaseAirportId}`)}
+										href={resolve(`airports/${club.homeBaseAirportId}`)}
 										target="_blank"
 										rel="noopener noreferrer"
 										class="inline-flex items-center gap-1 anchor font-mono text-primary-500 hover:text-primary-600"

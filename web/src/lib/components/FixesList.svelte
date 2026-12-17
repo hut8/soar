@@ -16,7 +16,7 @@
 		DataResponse,
 		MessageSourceType
 	} from '$lib/types';
-	import { serverCall } from '$lib/api/server';
+	import { serverCall } from '$lib/api/client';
 
 	dayjs.extend(relativeTime);
 

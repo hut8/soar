@@ -6,7 +6,7 @@
  * updates per-feature opacity in a GeoJSON source.
  */
 
-import type maplibregl from 'maplibre-gl';
+import type * as maplibregl from 'maplibre-gl';
 import { getLogger } from '$lib/logging';
 
 const logger = getLogger(['soar', 'maplibre', 'RFLinkLayerManager']);

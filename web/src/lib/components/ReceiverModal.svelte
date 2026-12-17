@@ -5,7 +5,7 @@
 		ReceiverStatisticsResponse,
 		ReceiverAggregateStatsResponse
 	} from '$lib/types';
-	import { serverCall } from '$lib/api/server';
+	import { serverCall } from '$lib/api/client';
 	import { resolvedTimezone } from '$lib/stores/timezone';
 	import { formatRelative, formatDate as fmtDate } from '$lib/utils/dateFormatters';
 

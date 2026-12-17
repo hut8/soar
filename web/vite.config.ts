@@ -1,6 +1,8 @@
 import tailwindcss from '@tailwindcss/vite';
 import devtoolsJson from 'vite-plugin-devtools-json';
+import adapter from '@sveltejs/adapter-static';
 import { sveltekit } from '@sveltejs/kit/vite';
+import { vitePreprocess } from '@sveltejs/vite-plugin-svelte';
 import { defineConfig } from 'vite';
 import { viteStaticCopy } from 'vite-plugin-static-copy';
 import externalGlobals from 'rollup-plugin-external-globals';
@@ -9,29 +11,27 @@ import { sentryVitePlugin } from '@sentry/vite-plugin';
 export default defineConfig({
 	plugins: [
 		tailwindcss(),
-		sveltekit(),
+		sveltekit({
+			preprocess: vitePreprocess(),
+			adapter: adapter({
+				fallback: 'index.html'
+			}),
+			alias: { $lib: 'src/lib' },
+			version: { pollInterval: 0 },
+			serviceWorker: {
+				register: false // We'll handle registration manually
+			}
+		}),
 		devtoolsJson(),
 		viteStaticCopy({
 			targets: [
 				{
-					src: 'node_modules/cesium/Build/Cesium/Workers/*',
-					dest: 'cesium/Workers'
-				},
-				{
-					src: 'node_modules/cesium/Build/Cesium/Assets/*',
-					dest: 'cesium/Assets'
-				},
-				{
-					src: 'node_modules/cesium/Build/Cesium/Widgets/*',
-					dest: 'cesium/Widgets'
-				},
-				{
-					src: 'node_modules/cesium/Build/Cesium/ThirdParty/*',
-					dest: 'cesium/ThirdParty'
-				},
-				{
-					src: 'node_modules/cesium/Build/Cesium/Cesium.js',
-					dest: 'cesium'
+					src: [
+						'node_modules/cesium/Build/Cesium/{Workers,Assets,Widgets,ThirdParty}/**/*',
+						'node_modules/cesium/Build/Cesium/Cesium.js'
+					],
+					dest: 'cesium',
+					rename: { stripBase: 4 } // Strip node_modules/cesium/Build/Cesium
 				}
 			]
 		}),

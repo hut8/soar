@@ -3,7 +3,7 @@
 	import { resolve } from '$app/paths';
 	import { Plus, ArrowLeft } from '@lucide/svelte';
 	import { Progress } from '@skeletonlabs/skeleton-svelte';
-	import { serverCall } from '$lib/api/server';
+	import { serverCall } from '$lib/api/client';
 	import { auth } from '$lib/stores/auth';
 	import { toaster } from '$lib/toaster';
 	import AirportSelector from '$lib/components/AirportSelector.svelte';
@@ -65,7 +65,7 @@
 				description: `"${response.data.name}" has been created and is pending approval.`
 			});
 
-			goto(resolve(`/clubs/${response.data.id}`));
+			goto(resolve(`clubs/${response.data.id}`));
 		} catch (err) {
 			if (err instanceof Error) {
 				error = err.message;
@@ -145,9 +145,9 @@
 
 			<!-- Address Section -->
 			<fieldset class="space-y-4 rounded-lg border border-surface-300 p-4 dark:border-surface-600">
-				<legend class="px-2 text-sm font-semibold text-surface-600 dark:text-surface-400"
-					>Address (optional)</legend
-				>
+				<legend class="px-2 text-sm font-semibold text-surface-600 dark:text-surface-400">
+					Address (optional)
+				</legend>
 
 				<label class="label">
 					<span>Street Address</span>

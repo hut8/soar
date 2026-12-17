@@ -9,7 +9,7 @@
 		Math as CesiumMath
 	} from 'cesium';
 	import { Play, Pause, RotateCcw, Camera } from '@lucide/svelte';
-	import { serverCall } from '$lib/api/server';
+	import { serverCall } from '$lib/api/client';
 	import { createAircraftEntity } from '$lib/cesium/entities';
 	import type { Flight, Fix, DataListResponse, AircraftCategory } from '$lib/types';
 	import { getLogger } from '$lib/logging';
@@ -406,14 +406,14 @@
 				<!-- Progress Bar -->
 				<div class="space-y-1">
 					<div class="flex items-center justify-between text-xs opacity-75">
-						<span
-							>{fixes[0] ? formatTimeWithSeconds(fixes[0].receivedAt, $resolvedTimezone) : ''}</span
-						>
-						<span
-							>{fixes[fixes.length - 1]
+						<span>
+							{fixes[0] ? formatTimeWithSeconds(fixes[0].receivedAt, $resolvedTimezone) : ''}
+						</span>
+						<span>
+							{fixes[fixes.length - 1]
 								? formatTimeWithSeconds(fixes[fixes.length - 1].receivedAt, $resolvedTimezone)
-								: ''}</span
-						>
+								: ''}
+						</span>
 					</div>
 					<div class="relative h-2 rounded bg-surface-400">
 						<div

@@ -5,7 +5,7 @@
  * visibility based on zoom level and viewport area.
  */
 
-import { serverCall } from '$lib/api/server';
+import { serverCall } from '$lib/api/client';
 import { getLogger } from '$lib/logging';
 import type { Airport, DataListResponse, Runway } from '$lib/types';
 

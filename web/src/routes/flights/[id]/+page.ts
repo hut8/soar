@@ -1,6 +1,6 @@
 import { error } from '@sveltejs/kit';
 import type { PageLoad } from './$types';
-import { serverCall } from '$lib/api/server';
+import { serverCall } from '$lib/api/client';
 import type { Flight, Aircraft, Fix, DataListResponse, DataResponse } from '$lib/types';
 import { getLogger } from '$lib/logging';
 

@@ -2,7 +2,7 @@
 	import { resolve } from '$app/paths';
 	import { Users, Radar, Antenna, MapPin, Plane, Camera, Binoculars, Globe } from '@lucide/svelte';
 	import { auth } from '$lib/stores/auth';
-	import { browser } from '$app/environment';
+	import { browser } from '$app/env';
 
 	const clubsPath = resolve('/clubs');
 	const livePath = resolve('/live');
@@ -22,7 +22,7 @@
 
 	// Reactive club operations path
 	let clubOpsPath = $derived(
-		$auth.user?.clubId ? resolve(`/clubs/${$auth.user.clubId}/operations`) : ''
+		$auth.user?.clubId ? resolve(`clubs/${$auth.user.clubId}/operations`) : ''
 	);
 	let hasClub = $derived($auth.isAuthenticated && !!$auth.user?.clubId);
 </script>

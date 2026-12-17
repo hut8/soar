@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { User as UserIcon, X } from '@lucide/svelte';
-	import { serverCall } from '$lib/api/server';
+	import { serverCall } from '$lib/api/client';
 	import type { User, DataListResponse } from '$lib/types';
 	import { getLogger } from '$lib/logging';
 
@@ -195,9 +195,9 @@
 								/>
 								<div class="flex flex-col">
 									<span class="font-medium">{option.label}</span>
-									<span class="text-sm text-surface-600 dark:text-surface-400"
-										>{option.description}</span
-									>
+									<span class="text-sm text-surface-600 dark:text-surface-400">
+										{option.description}
+									</span>
 								</div>
 							</label>
 						{/each}

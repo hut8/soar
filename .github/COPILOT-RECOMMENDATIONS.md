@@ -199,7 +199,7 @@ pub async fn search_devices(
 <script lang="ts">
     import { Search } from '@lucide/svelte';
     import { Button } from '@skeletonlabs/skeleton-svelte';
-    import { serverCall } from '$lib/api/server';
+    import { serverCall } from '$lib/api/client';
 
     interface Props {
         initialQuery?: string;

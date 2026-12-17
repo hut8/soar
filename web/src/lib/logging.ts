@@ -10,7 +10,7 @@
 
 import { configure, getConsoleSink, getLogger as getLogtapeLogger } from '@logtape/logtape';
 import type { Logger } from '@logtape/logtape';
-import { browser } from '$app/environment';
+import { browser } from '$app/env';
 
 let configured = false;
 

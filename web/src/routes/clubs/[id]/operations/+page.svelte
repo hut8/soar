@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { onMount, getContext } from 'svelte';
-	import { page } from '$app/stores';
+	import { page } from '$app/state';
 	import {
 		Plane,
 		Clock,
@@ -12,7 +12,7 @@
 		ChevronLeft,
 		ChevronRight
 	} from '@lucide/svelte';
-	import { serverCall } from '$lib/api/server';
+	import { serverCall } from '$lib/api/client';
 	import dayjs from 'dayjs';
 	import relativeTime from 'dayjs/plugin/relativeTime';
 	import { getAircraftCategoryDescription, getAircraftCategoryColor } from '$lib/formatters';
@@ -69,7 +69,7 @@
 	let pilotModalOpen = $state(false);
 	let selectedFlightId = $state('');
 
-	let clubId = $derived($page.params.id || '');
+	let clubId = $derived(page.params.id || '');
 	let club = $derived($clubStore.club);
 	let userBelongsToClub = $derived($auth.isAuthenticated && $auth.user?.clubId === clubId);
 	let isToday = $derived(selectedDate === dayjs().format('YYYY-MM-DD'));

@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { onDestroy, untrack } from 'svelte';
-	import maplibregl from 'maplibre-gl';
+	import * as maplibregl from '$lib/maplibre';
 	import 'maplibre-gl/dist/maplibre-gl.css';
 	import {
 		Download,
@@ -48,7 +48,7 @@
 		getFlagPath,
 		getCountryName
 	} from '$lib/formatters';
-	import { serverCall } from '$lib/api/server';
+	import { serverCall } from '$lib/api/client';
 	import FlightStateBadge from '$lib/components/FlightStateBadge.svelte';
 	import RadarLoader from '$lib/components/RadarLoader.svelte';
 	import FixesList from '$lib/components/FixesList.svelte';
@@ -1159,8 +1159,9 @@
 							<span class="font-mono font-semibold">
 								{aircraft.registration}
 								{#if aircraft.competitionNumber}
-									<span class="text-surface-500-400-token ml-1">({aircraft.competitionNumber})</span
-									>
+									<span class="text-surface-500-400-token ml-1">
+										({aircraft.competitionNumber})
+									</span>
 								{/if}
 							</span>
 							<span class="text-surface-400-500-token">•</span>
@@ -1517,9 +1518,9 @@
 						<div class="text-surface-600-300-token text-sm">
 							Most recent position update
 							{#if data.flight.callsign}
-								<span class="text-surface-500-400-token ml-1"
-									>• Callsign: {data.flight.callsign}</span
-								>
+								<span class="text-surface-500-400-token ml-1">
+									• Callsign: {data.flight.callsign}
+								</span>
 							{/if}
 						</div>
 					</div>
@@ -1617,11 +1618,9 @@
 									class="h-4 w-6 rounded-sm object-cover"
 								/>
 							{/if}
-							<span class="font-semibold"
-								>{countryName
-									? `${countryName} (${aircraft.countryCode})`
-									: aircraft.countryCode}</span
-							>
+							<span class="font-semibold">
+								{countryName ? `${countryName} (${aircraft.countryCode})` : aircraft.countryCode}
+							</span>
 						</div>
 					</div>
 				{/if}

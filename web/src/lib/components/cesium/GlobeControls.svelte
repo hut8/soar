@@ -154,7 +154,7 @@
 
 			<!-- Legend (collapsible) -->
 			{#if showLegend}
-				<div class="legend space-y-2 card p-3 text-sm">
+				<div class="space-y-2 card p-3 legend text-sm">
 					<div>
 						<h5 class="mb-1 font-semibold">Aircraft Colors (Altitude)</h5>
 						<div class="flex items-center space-x-2">

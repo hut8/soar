@@ -2,7 +2,7 @@
  * Geofence API client
  */
 
-import { serverCall } from './server';
+import { serverCall } from './client';
 import type {
 	GeofenceListResponse,
 	GeofenceDetailResponse,

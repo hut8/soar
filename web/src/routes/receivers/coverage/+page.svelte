@@ -1,10 +1,10 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import maplibregl from 'maplibre-gl';
+	import * as maplibregl from '$lib/maplibre';
 	import 'maplibre-gl/dist/maplibre-gl.css';
 	import { MapboxOverlay } from '@deck.gl/mapbox';
 	import { H3HexagonLayer } from '@deck.gl/geo-layers';
-	import { serverCall } from '$lib/api/server';
+	import { serverCall } from '$lib/api/client';
 	import { getLogger } from '$lib/logging';
 
 	const logger = getLogger(['soar', 'ReceiverCoverage']);
@@ -135,7 +135,7 @@
 
 			// Add click handler to navigate to receiver page
 			markerDiv.onclick = () => {
-				window.location.href = resolve(`/receivers/${receiver.id}`);
+				window.location.href = resolve(`receivers/${receiver.id}`);
 			};
 
 			// Create MapLibre marker

@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { Radio, Plus, Trash2, Edit2, Power, PowerOff, AlertCircle } from '@lucide/svelte';
-	import { serverCall } from '$lib/api/server';
+	import { serverCall } from '$lib/api/client';
 	import { getLogger } from '$lib/logging';
 	import { resolvedTimezone } from '$lib/stores/timezone';
 	import { formatDate } from '$lib/utils/dateFormatters';

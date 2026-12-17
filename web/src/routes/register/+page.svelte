@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
 	import { authApi } from '$lib/api/auth';
-	import { ServerError } from '$lib/api/server';
+	import { ServerError } from '$lib/api/client';
 	import { resolve } from '$app/paths';
 	import { ClubSelector } from '$lib';
 

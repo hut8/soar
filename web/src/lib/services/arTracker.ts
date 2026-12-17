@@ -1,6 +1,6 @@
 // AR tracking service for camera, GPS, and device orientation
 
-import { browser } from '$app/environment';
+import { browser } from '$app/env';
 import type { ARDeviceOrientation, ARUserPosition } from '$lib/ar/types';
 import type { DeviceOrientationEventWithCompass } from '$lib/types';
 import { getLogger } from '$lib/logging';

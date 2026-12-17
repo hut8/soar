@@ -10,7 +10,7 @@
 		Plus
 	} from '@lucide/svelte';
 	import { Switch } from '@skeletonlabs/skeleton-svelte';
-	import { serverCall } from '$lib/api/server';
+	import { serverCall } from '$lib/api/client';
 	import { auth } from '$lib/stores/auth';
 	import { toaster } from '$lib/toaster';
 	import type { ReceiverAlertView, DataResponse } from '$lib/types';

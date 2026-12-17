@@ -1,9 +1,9 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { SvelteMap } from 'svelte/reactivity';
-	import maplibregl from 'maplibre-gl';
+	import * as maplibregl from '$lib/maplibre';
 	import 'maplibre-gl/dist/maplibre-gl.css';
-	import { page } from '$app/stores';
+	import { page } from '$app/state';
 	import { Settings, ListChecks, LocateFixed, Globe, Map, Satellite, Loader } from '@lucide/svelte';
 	import WatchlistModal from '$lib/components/WatchlistModal.svelte';
 	import SettingsModal from '$lib/components/SettingsModal.svelte';
@@ -28,7 +28,7 @@
 	import { isStaging } from '$lib/config';
 	import { getLogger } from '$lib/logging';
 	import { loadMapState, saveMapState } from '$lib/utils/mapStatePersistence';
-	import { serverCall } from '$lib/api/server';
+	import { serverCall } from '$lib/api/client';
 	import {
 		createAircraftIconDataUrl,
 		getAircraftIconName,
@@ -948,7 +948,7 @@
 
 	onMount(() => {
 		// Load initial map state
-		const urlParams = new URLSearchParams($page.url.search);
+		const urlParams = new URLSearchParams(page.url.search);
 		const loadedState = loadMapState(urlParams);
 
 		// Initialize map with current style

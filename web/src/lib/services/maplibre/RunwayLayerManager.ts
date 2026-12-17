@@ -5,7 +5,7 @@
  * Runway data comes from the AirportLayerManager (runways are part of airport data).
  */
 
-import type maplibregl from 'maplibre-gl';
+import type * as maplibregl from 'maplibre-gl';
 import { getLogger } from '$lib/logging';
 import type { Runway } from '$lib/types';
 

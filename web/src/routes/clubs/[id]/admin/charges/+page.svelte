@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { page } from '$app/stores';
+	import { page } from '$app/state';
 	import { goto } from '$app/navigation';
 	import {
 		ArrowLeft,
@@ -11,7 +11,7 @@
 		CheckCircle,
 		XCircle
 	} from '@lucide/svelte';
-	import { serverCall } from '$lib/api/server';
+	import { serverCall } from '$lib/api/client';
 	import { auth } from '$lib/stores/auth';
 	import { resolvedTimezone } from '$lib/stores/timezone';
 	import { formatDate as fmtDate } from '$lib/utils/dateFormatters';
@@ -34,7 +34,7 @@
 	let formDescription = $state('');
 	let formError = $state('');
 
-	let clubId = $derived($page.params.id || '');
+	let clubId = $derived(page.params.id || '');
 	let isClubAdmin = $derived(
 		$auth.isAuthenticated &&
 			(($auth.user?.clubId === clubId && $auth.user?.isClubAdmin) || $auth.user?.isAdmin)

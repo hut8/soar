@@ -77,7 +77,7 @@
 
 <div class="flex h-full flex-col card preset-tonal-primary p-4">
 	<a
-		href={resolve(`/aircraft/${aircraft.id}`)}
+		href={resolve(`aircraft/${aircraft.id}`)}
 		class="group flex flex-1 flex-col transition-all hover:scale-[1.02]"
 	>
 		<!-- Header Section -->

@@ -1,5 +1,5 @@
-import { browser } from '$app/environment';
-import { serverCall } from '$lib/api/server';
+import { browser } from '$app/env';
+import { serverCall } from '$lib/api/client';
 import type { Aircraft, Fix, DataResponse } from '$lib/types';
 import { getLogger } from '$lib/logging';
 

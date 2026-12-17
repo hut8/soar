@@ -2,7 +2,7 @@
 	import { onMount, onDestroy } from 'svelte';
 	import { Plane, ChevronDown, ChevronUp, MoveUp, Navigation } from '@lucide/svelte';
 	import { FixFeed } from '$lib/services/FixFeed';
-	import { serverCall } from '$lib/api/server';
+	import { serverCall } from '$lib/api/client';
 	import { getLogger } from '$lib/logging';
 	import { toaster } from '$lib/toaster';
 	import { SvelteSet } from 'svelte/reactivity';

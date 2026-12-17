@@ -8,7 +8,7 @@
  * - Coordinating between the aircraft registry and marker managers
  */
 
-import { browser } from '$app/environment';
+import { browser } from '$app/env';
 import { getLogger } from '$lib/logging';
 import { isAircraftItem, isClusterItem, type AircraftOrCluster } from '$lib/types';
 import type { AircraftRegistry } from './AircraftRegistry';

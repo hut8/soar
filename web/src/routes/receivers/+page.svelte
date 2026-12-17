@@ -10,7 +10,7 @@
 		ChevronRight
 	} from '@lucide/svelte';
 	import { resolve } from '$app/paths';
-	import { serverCall } from '$lib/api/server';
+	import { serverCall } from '$lib/api/client';
 	import { GOOGLE_MAPS_API_KEY } from '$lib/config';
 	import { setOptions, importLibrary } from '@googlemaps/js-api-loader';
 	import { onMount } from 'svelte';
@@ -470,7 +470,7 @@
 			<div class="grid gap-4 md:hidden">
 				{#each receivers as receiver (receiver.id)}
 					<a
-						href={resolve(`/receivers/${receiver.id}`)}
+						href={resolve(`receivers/${receiver.id}`)}
 						class="block card border border-surface-300 bg-surface-50 p-4 transition-all duration-200 hover:scale-[1.01] hover:border-primary-500 hover:shadow-xl dark:border-surface-600 dark:bg-surface-800 dark:hover:border-primary-400"
 					>
 						<div class="space-y-3">
@@ -537,7 +537,7 @@
 							{#each receivers as receiver (receiver.id)}
 								<tr
 									class="cursor-pointer"
-									onclick={() => (window.location.href = resolve(`/receivers/${receiver.id}`))}
+									onclick={() => (window.location.href = resolve(`receivers/${receiver.id}`))}
 								>
 									<td class="font-semibold">{receiver.callsign}</td>
 									<td class="text-surface-600-300-token">

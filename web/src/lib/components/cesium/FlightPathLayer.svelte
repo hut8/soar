@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { onDestroy } from 'svelte';
 	import type { Viewer, Entity } from 'cesium';
-	import { serverCall } from '$lib/api/server';
+	import { serverCall } from '$lib/api/client';
 	import {
 		createFlightPathEntity,
 		createTakeoffMarker,

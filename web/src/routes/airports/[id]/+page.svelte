@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { page } from '$app/stores';
+	import { page } from '$app/state';
+	import { toStore } from 'svelte/store';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import {
@@ -15,7 +16,7 @@
 		Users
 	} from '@lucide/svelte';
 	import { Progress } from '@skeletonlabs/skeleton-svelte';
-	import { serverCall } from '$lib/api/server';
+	import { serverCall } from '$lib/api/client';
 	import { getLogger } from '$lib/logging';
 	import { resolvedTimezone } from '$lib/stores/timezone';
 	import { formatShortDateTime } from '$lib/utils/dateFormatters';
@@ -34,7 +35,9 @@
 	let clubsError = '';
 	let airportId = '';
 
-	$: airportId = $page.params.id || '';
+	// `$:` doesn't track $app/state, so bridge it through a store
+	const airportIdStore = toStore(() => page.params.id || '');
+	$: airportId = $airportIdStore;
 
 	// Generate JSON-LD structured data for SEO (reactive to airport changes)
 	$: jsonLdScript = (() => {
@@ -533,9 +536,9 @@
 														{#if runway.low.displacedThresholdFt !== null && runway.low.displacedThresholdFt > 0}
 															<tr>
 																<td class="w-2/3 text-sm">Displaced Threshold</td>
-																<td class="text-sm font-medium"
-																	>{runway.low.displacedThresholdFt} ft</td
-																>
+																<td class="text-sm font-medium">
+																	{runway.low.displacedThresholdFt} ft
+																</td>
 															</tr>
 														{/if}
 													</tbody>
@@ -592,9 +595,9 @@
 														{#if runway.high.displacedThresholdFt !== null && runway.high.displacedThresholdFt > 0}
 															<tr>
 																<td class="w-2/3 text-sm">Displaced Threshold</td>
-																<td class="text-sm font-medium"
-																	>{runway.high.displacedThresholdFt} ft</td
-																>
+																<td class="text-sm font-medium">
+																	{runway.high.displacedThresholdFt} ft
+																</td>
 															</tr>
 														{/if}
 													</tbody>
@@ -663,7 +666,7 @@
 						<div class="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
 							{#each clubs as club (club.id)}
 								<a
-									href={resolve(`/clubs/${club.id}`)}
+									href={resolve(`clubs/${club.id}`)}
 									class="card preset-tonal p-4 transition-all hover:preset-filled-primary-500"
 								>
 									<div class="flex items-center gap-3">
@@ -776,7 +779,7 @@
 												</td>
 												<td>
 													<a
-														href={resolve(`/flights/${flight.id}`)}
+														href={resolve(`flights/${flight.id}`)}
 														class="preset-tonal-primary-500 btn btn-sm"
 													>
 														View
@@ -853,7 +856,7 @@
 									</dl>
 
 									<a
-										href={resolve(`/flights/${flight.id}`)}
+										href={resolve(`flights/${flight.id}`)}
 										class="preset-tonal-primary-500 btn w-full btn-sm"
 									>
 										View Flight Details
