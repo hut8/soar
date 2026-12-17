@@ -251,7 +251,7 @@ ci_pipeline:
     - test-sveltekit: Frontend linting, type checking, and build
     - test-e2e: Playwright E2E tests with full stack
     - test-rust: Rust formatting, clippy, and tests
-    - build-release: Static musl builds for x64 and ARM64
+    - build-release: Static musl build for x64
     - security-audit: Cargo audit and dependency checks
     - deploy-staging: Auto-deploy to staging on main branch
     - deploy-production: Auto-deploy on release publication
