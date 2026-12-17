@@ -93,23 +93,39 @@ impl TestDatabase {
         // Parse the URL to extract components
         let (admin_url, db_name) = Self::generate_database_info(&base_url)?;
 
-        // Create the database (blocking operation)
-        Self::create_database(&admin_url, &db_name)
-            .await
-            .context("Failed to create test database")?;
-
         // Build connection URL for the new database
         let test_db_url = Self::build_database_url(&base_url, &db_name);
 
-        // Create PostGIS extension
-        Self::create_postgis_extension(&test_db_url)
-            .await
-            .context("Failed to create PostGIS extension")?;
+        // Migrating parallel test databases can deadlock on shared catalog locks.
+        // A deadlocked CREATE INDEX CONCURRENTLY leaves an invalid index behind, so
+        // every further attempt on that database fails with "already exists". Retry
+        // with a fresh database instead.
+        const MAX_ATTEMPTS: u32 = 5;
+        let mut attempt = 1;
+        loop {
+            Self::create_database(&admin_url, &db_name)
+                .await
+                .context("Failed to create test database")?;
 
-        // Run migrations on the new database
-        Self::run_migrations(&test_db_url)
-            .await
-            .context("Failed to run migrations")?;
+            Self::create_postgis_extension(&test_db_url)
+                .await
+                .context("Failed to create PostGIS extension")?;
+
+            let Err(e) = Self::run_migrations(&test_db_url).await else {
+                break;
+            };
+
+            Self::drop_database(&admin_url, &db_name)
+                .await
+                .context("Failed to drop partially migrated test database")?;
+
+            if attempt == MAX_ATTEMPTS || !format!("{e:#}").contains("deadlock detected") {
+                return Err(e.context("Failed to run migrations"));
+            }
+            eprintln!("Migration deadlock on attempt {attempt}/{MAX_ATTEMPTS} (retrying): {e:#}");
+            tokio::time::sleep(std::time::Duration::from_millis(100 * u64::from(attempt))).await;
+            attempt += 1;
+        }
 
         // Create connection pool for the test database
         let manager = ConnectionManager::<PgConnection>::new(&test_db_url);
@@ -214,80 +230,38 @@ impl TestDatabase {
     }
 
     /// Runs all pending migrations on the test database.
-    ///
-    /// Retries on deadlock errors, which can occur when multiple test databases
-    /// run migrations in parallel and contend for shared TimescaleDB catalog locks.
     async fn run_migrations(db_url: &str) -> Result<()> {
         use diesel::Connection;
 
         let db_url = db_url.to_string();
-        const MAX_RETRIES: u32 = 5;
 
         tokio::task::spawn_blocking(move || {
-            for attempt in 1..=MAX_RETRIES {
-                let mut conn = PgConnection::establish(&db_url)
-                    .context("Failed to connect to test database for migrations")?;
+            let mut conn = PgConnection::establish(&db_url)
+                .context("Failed to connect to test database for migrations")?;
 
-                match conn.run_pending_migrations(MIGRATIONS) {
-                    Ok(_) => return Ok(()),
-                    Err(e) => {
-                        let is_retryable =
-                            Self::is_deadlock_error(&*e) || Self::is_already_exists_error(&*e);
-                        if is_retryable && attempt < MAX_RETRIES {
-                            eprintln!(
-                                "Migration error on attempt {}/{} (retrying): {}",
-                                attempt, MAX_RETRIES, e
-                            );
-                            std::thread::sleep(std::time::Duration::from_millis(
-                                100 * u64::from(attempt),
-                            ));
-                            continue;
-                        }
-                        return Err(anyhow::anyhow!("Failed to run migrations: {}", e));
-                    }
-                }
-            }
-            unreachable!()
+            conn.run_pending_migrations(MIGRATIONS)
+                .map(|_| ())
+                .map_err(|e| anyhow::anyhow!("{e}"))
         })
         .await
         .context("Migration task panicked")?
     }
 
-    /// Checks whether an error (or any error in its source chain) is a
-    /// PostgreSQL deadlock (SQLSTATE 40P01).
-    ///
-    /// The migration harness returns `Box<dyn Error>`, so we walk the
-    /// source chain and check each level's Display output for PostgreSQL's
-    /// "deadlock detected" message (the stable English text for SQLSTATE
-    /// 40P01). Diesel's `DatabaseErrorKind` has no deadlock variant, and
-    /// `downcast_ref` requires `'static` which the chain doesn't guarantee,
-    /// so string matching is the most reliable approach here.
-    fn is_deadlock_error(err: &(dyn std::error::Error + Send + Sync)) -> bool {
-        let mut current: Option<&dyn std::error::Error> = Some(err);
-        while let Some(e) = current {
-            if e.to_string().contains("deadlock detected") {
-                return true;
-            }
-            current = e.source();
-        }
-        false
-    }
+    /// Drops a database that failed to migrate.
+    async fn drop_database(admin_url: &str, db_name: &str) -> Result<()> {
+        use diesel::Connection;
 
-    /// Checks whether an error is due to a relation already existing.
-    ///
-    /// This can happen when `CREATE INDEX CONCURRENTLY` migrations
-    /// (run_in_transaction = false) race across parallel test databases.
-    /// The index gets created but the migration record isn't written,
-    /// so a retry sees the index but not the migration entry.
-    fn is_already_exists_error(err: &(dyn std::error::Error + Send + Sync)) -> bool {
-        let mut current: Option<&dyn std::error::Error> = Some(err);
-        while let Some(e) = current {
-            if e.to_string().contains("already exists") {
-                return true;
-            }
-            current = e.source();
-        }
-        false
+        let admin_url = admin_url.to_string();
+        // Note: db_name is randomly generated alphanumeric, safe from SQL injection
+        let drop_sql = format!("DROP DATABASE IF EXISTS \"{}\" WITH (FORCE)", db_name);
+
+        tokio::task::spawn_blocking(move || {
+            let mut conn = PgConnection::establish(&admin_url)?;
+            diesel::sql_query(&drop_sql).execute(&mut conn)?;
+            Ok::<(), anyhow::Error>(())
+        })
+        .await
+        .context("Database drop task panicked")?
     }
 
     /// Drops the test database.
