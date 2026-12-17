@@ -80,7 +80,7 @@
         "uid": "prometheus"
       },
       "editorMode": "code",
-      "expr": "rate(aprs_raw_message_queued_aprs_total{component=\"ingest\",environment=~\"$environment\"}[1m]) + rate(beast_frames_published_total{component=\"ingest\",environment=~\"$environment\"}[1m])",
+      "expr": "(sum(rate(aprs_raw_message_queued_aprs_total{component=\"ingest\",environment=~\"$environment\"}[1m])) or vector(0)) + (sum(rate(beast_frames_published_total{component=\"ingest\",environment=~\"$environment\"}[1m])) or vector(0)) + (sum(rate(sbs_messages_queued_total{component=\"ingest\",environment=~\"$environment\"}[1m])) or vector(0))",
       "legendFormat": "Total (queued)",
       "range": true,
       "refId": "A"
@@ -113,7 +113,7 @@
         "uid": "prometheus"
       },
       "editorMode": "code",
-      "expr": "rate(sbs_frames_published_total{component=\"ingest\",environment=~\"$environment\"}[1m])",
+      "expr": "rate(sbs_messages_queued_total{component=\"ingest\",environment=~\"$environment\"}[1m])",
       "legendFormat": "SBS",
       "range": true,
       "refId": "D"
