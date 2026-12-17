@@ -6,8 +6,11 @@
 # It must be installed at /usr/local/bin/soar-deploy with permissions 755.
 #
 # Usage:
-#   sudo /usr/local/bin/soar-deploy [production|staging|radar-staging|radar-production] /tmp/soar/deploy/YYYYMMDDHHMMSS
+#   sudo /usr/local/bin/soar-deploy [production|staging] /tmp/soar/deploy/YYYYMMDDHHMMSS
 #   sudo /usr/local/bin/soar-deploy /tmp/soar/deploy/YYYYMMDDHHMMSS  (defaults to production)
+#
+# OUT OF SERVICE (2026-12): the "radar" ADS-B receiver host is gone, so the
+# radar-staging and radar-production environments are commented out below.
 #
 # The deployment directory should contain:
 #   - soar (the binary)
@@ -75,7 +78,7 @@ elif [ $# -eq 1 ]; then
     ENVIRONMENT="production"
     DEPLOY_DIR="$1"
 else
-    log_error "Usage: $0 [production|staging|radar-staging|radar-production] /tmp/soar/deploy/YYYYMMDDHHMMSS"
+    log_error "Usage: $0 [production|staging] /tmp/soar/deploy/YYYYMMDDHHMMSS"
     log_error "   or: $0 /tmp/soar/deploy/YYYYMMDDHHMMSS  (defaults to production)"
     exit 1
 fi
@@ -101,7 +104,8 @@ if [ -d "$DEPLOY_DIR" ] && [ -f "$DEPLOY_DIR/soar-deploy" ]; then
 fi
 
 # Validate environment
-VALID_ENVS="production staging radar-staging radar-production"
+VALID_ENVS="production staging"
+# Out of service: radar-staging radar-production
 if ! echo "$VALID_ENVS" | grep -qw "$ENVIRONMENT"; then
     log_error "Invalid environment: $ENVIRONMENT (must be one of: $VALID_ENVS)"
     exit 1
@@ -153,23 +157,24 @@ log_info "Starting SOAR deployment for $ENVIRONMENT from: $DEPLOY_DIR"
 # validation) so that new environment names are recognised immediately.
 
 # Set environment-specific variables
-if [ "$ENVIRONMENT" = "radar-staging" ]; then
-    # Radar staging: lightweight deployment of the staging ingest service only.
-    # Runs on a dedicated ADS-B receiver host, sends data to supervillain.
-    SERVICE_SUFFIX=""
-    ENV_FILE="/etc/soar/env"
-    BINARY_PATH="/usr/local/bin/soar-staging"
-    BACKUP_DIR="/home/soar/backups/radar-staging"
-    TARGET_FILE=""
-elif [ "$ENVIRONMENT" = "radar-production" ]; then
-    # Radar production: lightweight deployment of the production ingest service only.
-    # Runs on a dedicated ADS-B receiver host, sends data to tenerife.
-    SERVICE_SUFFIX=""
-    ENV_FILE="/etc/soar/env"
-    BINARY_PATH="/usr/local/bin/soar"
-    BACKUP_DIR="/home/soar/backups/radar-production"
-    TARGET_FILE=""
-elif [ "$ENVIRONMENT" = "staging" ]; then
+# Out of service: the radar host is gone
+# if [ "$ENVIRONMENT" = "radar-staging" ]; then
+#     # Radar staging: lightweight deployment of the staging ingest service only.
+#     # Runs on a dedicated ADS-B receiver host, sends data to supervillain.
+#     SERVICE_SUFFIX=""
+#     ENV_FILE="/etc/soar/env"
+#     BINARY_PATH="/usr/local/bin/soar-staging"
+#     BACKUP_DIR="/home/soar/backups/radar-staging"
+#     TARGET_FILE=""
+# elif [ "$ENVIRONMENT" = "radar-production" ]; then
+#     # Radar production: lightweight deployment of the production ingest service only.
+#     # Runs on a dedicated ADS-B receiver host, sends data to tenerife.
+#     SERVICE_SUFFIX=""
+#     ENV_FILE="/etc/soar/env"
+#     BINARY_PATH="/usr/local/bin/soar"
+#     BACKUP_DIR="/home/soar/backups/radar-production"
+#     TARGET_FILE=""
+if [ "$ENVIRONMENT" = "staging" ]; then
     SERVICE_SUFFIX="-staging"
     ENV_FILE="/etc/soar/env-staging"
     BINARY_PATH="/usr/local/bin/soar-staging"
@@ -293,95 +298,97 @@ log_info "Binary installed successfully at $BINARY_PATH"
 log_info "Cleaning up temporary binary: $TEMP_BIN_PATH"
 rm -f "$TEMP_BIN_PATH"
 
-# Radar deployment: lightweight path (binary + single ingest service per environment)
-# radar-staging deploys the staging binary and service only
-# radar-production deploys the production binary and service only
-if [ "$ENVIRONMENT" = "radar-staging" ] || [ "$ENVIRONMENT" = "radar-production" ]; then
-    # Determine which service this deployment targets
-    if [ "$ENVIRONMENT" = "radar-staging" ]; then
-        RADAR_ENV_SUFFIX="staging"
-    else
-        RADAR_ENV_SUFFIX="production"
-    fi
-    SERVICE="soar-ingest-radar-${RADAR_ENV_SUFFIX}.service"
-    CONFIG_FILE="ingest-radar-${RADAR_ENV_SUFFIX}.toml"
-
-    log_info "Radar $RADAR_ENV_SUFFIX deployment: installing binary, config, and service..."
-
-    mkdir -p /etc/soar
-
-    # Clean up the old single-service unit (migration from pre-dual setup)
-    LEGACY_UNIT="soar-ingest-radar.service"
-    LEGACY_UNIT_PATH="/etc/systemd/system/$LEGACY_UNIT"
-    if [ -f "$LEGACY_UNIT_PATH" ] || systemctl list-unit-files "$LEGACY_UNIT" >/dev/null 2>&1; then
-        log_info "Cleaning up legacy $LEGACY_UNIT..."
-        if systemctl is-active --quiet "$LEGACY_UNIT" 2>/dev/null; then
-            systemctl stop "$LEGACY_UNIT" || true
-        fi
-        if systemctl is-enabled --quiet "$LEGACY_UNIT" 2>/dev/null; then
-            systemctl disable "$LEGACY_UNIT" || true
-        fi
-        rm -f "$LEGACY_UNIT_PATH"
-        rm -f /etc/soar/ingest-radar.toml
-    fi
-
-    # Install ingest config
-    if [ -f "$DEPLOY_DIR/$CONFIG_FILE" ]; then
-        log_info "Installing $CONFIG_FILE to /etc/soar/..."
-        cp "$DEPLOY_DIR/$CONFIG_FILE" "/etc/soar/$CONFIG_FILE"
-        chmod 644 "/etc/soar/$CONFIG_FILE"
-    else
-        log_warn "$CONFIG_FILE not found in deployment directory"
-    fi
-
-    # Install systemd service
-    SERVICE_FILE="$SERVICE"
-    if [ -f "$DEPLOY_DIR/$SERVICE_FILE" ]; then
-        log_info "Installing $SERVICE_FILE..."
-        cp "$DEPLOY_DIR/$SERVICE_FILE" /etc/systemd/system/
-        chmod 644 "/etc/systemd/system/$SERVICE_FILE"
-    else
-        log_warn "$SERVICE_FILE not found in deployment directory"
-    fi
-
-    # Reload systemd and restart the service
-    log_info "Reloading systemd daemon..."
-    systemctl daemon-reload
-
-    log_info "Enabling and restarting $SERVICE..."
-    systemctl enable "$SERVICE" || log_warn "Failed to enable $SERVICE"
-    systemctl restart "$SERVICE" || log_warn "Failed to restart $SERVICE"
-
-    # Wait for service to become active (up to 30 seconds)
-    if wait_for_service_active "$SERVICE" 30; then
-        log_info "$SERVICE: ${GREEN}ACTIVE${NC}"
-    else
-        SERVICE_STATE=$(systemctl show -p ActiveState --value "$SERVICE" 2>/dev/null || echo "unknown")
-        log_error "$SERVICE: ${RED}FAILED${NC} (state: $SERVICE_STATE after 30s)"
-        journalctl -u "$SERVICE" --no-pager --lines=10 || true
-        ALL_HEALTHY=false
-    fi
-
-    # Show version
-    "$BINARY_PATH" --version || log_warn "(version check failed)"
-
-    # Clean up old deployment directories (keep last 3)
-    log_info "Cleaning up old deployment directories (keeping last 3)..."
-    ls -td /tmp/soar/deploy/* 2>/dev/null | tail -n +4 | xargs rm -rf || true
-
-    # Clean up old deployment logs and status files (keep last 10)
-    log_info "Cleaning up old deployment logs and status files (keeping last 10)..."
-    ls -t "$DEPLOY_LOG_DIR"/*.log 2>/dev/null | tail -n +11 | xargs rm -f || true
-    ls -t "$DEPLOY_STATUS_DIR"/*.status 2>/dev/null | tail -n +11 | xargs rm -f || true
-
-    if [ "${ALL_HEALTHY:-true}" != "true" ]; then
-        log_error "${RED}Radar $RADAR_ENV_SUFFIX deployment completed with errors. Service failed to start.${NC}"
-        exit 1
-    fi
-
-    log_info "${GREEN}Radar $RADAR_ENV_SUFFIX deployment completed successfully!${NC}"
-    exit 0
-fi
+# Out of service: the radar host is gone
+#
+# # Radar deployment: lightweight path (binary + single ingest service per environment)
+# # radar-staging deploys the staging binary and service only
+# # radar-production deploys the production binary and service only
+# if [ "$ENVIRONMENT" = "radar-staging" ] || [ "$ENVIRONMENT" = "radar-production" ]; then
+#     # Determine which service this deployment targets
+#     if [ "$ENVIRONMENT" = "radar-staging" ]; then
+#         RADAR_ENV_SUFFIX="staging"
+#     else
+#         RADAR_ENV_SUFFIX="production"
+#     fi
+#     SERVICE="soar-ingest-radar-${RADAR_ENV_SUFFIX}.service"
+#     CONFIG_FILE="ingest-radar-${RADAR_ENV_SUFFIX}.toml"
+#
+#     log_info "Radar $RADAR_ENV_SUFFIX deployment: installing binary, config, and service..."
+#
+#     mkdir -p /etc/soar
+#
+#     # Clean up the old single-service unit (migration from pre-dual setup)
+#     LEGACY_UNIT="soar-ingest-radar.service"
+#     LEGACY_UNIT_PATH="/etc/systemd/system/$LEGACY_UNIT"
+#     if [ -f "$LEGACY_UNIT_PATH" ] || systemctl list-unit-files "$LEGACY_UNIT" >/dev/null 2>&1; then
+#         log_info "Cleaning up legacy $LEGACY_UNIT..."
+#         if systemctl is-active --quiet "$LEGACY_UNIT" 2>/dev/null; then
+#             systemctl stop "$LEGACY_UNIT" || true
+#         fi
+#         if systemctl is-enabled --quiet "$LEGACY_UNIT" 2>/dev/null; then
+#             systemctl disable "$LEGACY_UNIT" || true
+#         fi
+#         rm -f "$LEGACY_UNIT_PATH"
+#         rm -f /etc/soar/ingest-radar.toml
+#     fi
+#
+#     # Install ingest config
+#     if [ -f "$DEPLOY_DIR/$CONFIG_FILE" ]; then
+#         log_info "Installing $CONFIG_FILE to /etc/soar/..."
+#         cp "$DEPLOY_DIR/$CONFIG_FILE" "/etc/soar/$CONFIG_FILE"
+#         chmod 644 "/etc/soar/$CONFIG_FILE"
+#     else
+#         log_warn "$CONFIG_FILE not found in deployment directory"
+#     fi
+#
+#     # Install systemd service
+#     SERVICE_FILE="$SERVICE"
+#     if [ -f "$DEPLOY_DIR/$SERVICE_FILE" ]; then
+#         log_info "Installing $SERVICE_FILE..."
+#         cp "$DEPLOY_DIR/$SERVICE_FILE" /etc/systemd/system/
+#         chmod 644 "/etc/systemd/system/$SERVICE_FILE"
+#     else
+#         log_warn "$SERVICE_FILE not found in deployment directory"
+#     fi
+#
+#     # Reload systemd and restart the service
+#     log_info "Reloading systemd daemon..."
+#     systemctl daemon-reload
+#
+#     log_info "Enabling and restarting $SERVICE..."
+#     systemctl enable "$SERVICE" || log_warn "Failed to enable $SERVICE"
+#     systemctl restart "$SERVICE" || log_warn "Failed to restart $SERVICE"
+#
+#     # Wait for service to become active (up to 30 seconds)
+#     if wait_for_service_active "$SERVICE" 30; then
+#         log_info "$SERVICE: ${GREEN}ACTIVE${NC}"
+#     else
+#         SERVICE_STATE=$(systemctl show -p ActiveState --value "$SERVICE" 2>/dev/null || echo "unknown")
+#         log_error "$SERVICE: ${RED}FAILED${NC} (state: $SERVICE_STATE after 30s)"
+#         journalctl -u "$SERVICE" --no-pager --lines=10 || true
+#         ALL_HEALTHY=false
+#     fi
+#
+#     # Show version
+#     "$BINARY_PATH" --version || log_warn "(version check failed)"
+#
+#     # Clean up old deployment directories (keep last 3)
+#     log_info "Cleaning up old deployment directories (keeping last 3)..."
+#     ls -td /tmp/soar/deploy/* 2>/dev/null | tail -n +4 | xargs rm -rf || true
+#
+#     # Clean up old deployment logs and status files (keep last 10)
+#     log_info "Cleaning up old deployment logs and status files (keeping last 10)..."
+#     ls -t "$DEPLOY_LOG_DIR"/*.log 2>/dev/null | tail -n +11 | xargs rm -f || true
+#     ls -t "$DEPLOY_STATUS_DIR"/*.status 2>/dev/null | tail -n +11 | xargs rm -f || true
+#
+#     if [ "${ALL_HEALTHY:-true}" != "true" ]; then
+#         log_error "${RED}Radar $RADAR_ENV_SUFFIX deployment completed with errors. Service failed to start.${NC}"
+#         exit 1
+#     fi
+#
+#     log_info "${GREEN}Radar $RADAR_ENV_SUFFIX deployment completed successfully!${NC}"
+#     exit 0
+# fi
 
 # Update SENTRY_RELEASE in environment file from VERSION file
 if [ -f "$DEPLOY_DIR/VERSION" ]; then

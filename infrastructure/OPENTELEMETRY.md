@@ -419,6 +419,8 @@ curl http://localhost:3200/api/traces/<trace-id>
 
 ## Remote Service OTLP Export (Radar)
 
+> **Out of service (December 2026):** the radar host is gone and its deployment is disabled. This section is kept for reference.
+
 The radar host runs two ingest services (`soar-ingest-radar-staging` and `soar-ingest-radar-production`) that export OTLP telemetry to their respective servers over Tailscale.
 
 ### How It Works
