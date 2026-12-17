@@ -573,20 +573,25 @@ impl UsersRepository {
                 return Ok(None);
             };
 
-            let updated = diesel::update(users::table.filter(users::id.eq(user_id)))
-                .set((
-                    users::first_name.eq(request_clone.first_name.unwrap_or(current.first_name)),
-                    users::last_name.eq(request_clone.last_name.unwrap_or(current.last_name)),
-                    users::is_licensed.eq(request_clone.is_licensed.unwrap_or(current.is_licensed)),
-                    users::is_instructor
-                        .eq(request_clone.is_instructor.unwrap_or(current.is_instructor)),
-                    users::is_tow_pilot
-                        .eq(request_clone.is_tow_pilot.unwrap_or(current.is_tow_pilot)),
-                    users::is_examiner.eq(request_clone.is_examiner.unwrap_or(current.is_examiner)),
-                    users::updated_at.eq(now),
-                ))
-                .get_result::<UserRecord>(&mut conn)?;
-            Ok(Some(updated.into()))
+            // Check deleted_at again in case the user was deleted since the read above
+            let updated = diesel::update(
+                users::table
+                    .filter(users::id.eq(user_id))
+                    .filter(users::deleted_at.is_null()),
+            )
+            .set((
+                users::first_name.eq(request_clone.first_name.unwrap_or(current.first_name)),
+                users::last_name.eq(request_clone.last_name.unwrap_or(current.last_name)),
+                users::is_licensed.eq(request_clone.is_licensed.unwrap_or(current.is_licensed)),
+                users::is_instructor
+                    .eq(request_clone.is_instructor.unwrap_or(current.is_instructor)),
+                users::is_tow_pilot.eq(request_clone.is_tow_pilot.unwrap_or(current.is_tow_pilot)),
+                users::is_examiner.eq(request_clone.is_examiner.unwrap_or(current.is_examiner)),
+                users::updated_at.eq(now),
+            ))
+            .get_result::<UserRecord>(&mut conn)
+            .optional()?;
+            Ok(updated.map(|r| r.into()))
         })
         .await?
     }

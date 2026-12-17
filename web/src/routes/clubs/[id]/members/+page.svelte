@@ -168,7 +168,16 @@
 			submitting = false;
 		}
 	}
+
+	// Listen on the window so Escape works wherever focus is
+	function handleKeydown(e: KeyboardEvent) {
+		if (e.key !== 'Escape') return;
+		if (showAddModal) closeAddModal();
+		else if (showEditModal) closeEditModal();
+	}
 </script>
+
+<svelte:window onkeydown={handleKeydown} />
 
 <svelte:head>
 	<title>{club?.name || 'Club'} Members - SOAR</title>
@@ -276,6 +285,7 @@
 											onclick={() => openEditModal(member)}
 											class="preset-tonal-surface-500 btn btn-sm"
 											title="Edit member"
+											aria-label="Edit member"
 										>
 											<Edit2 class="h-4 w-4" />
 										</button>
@@ -302,6 +312,7 @@
 								onclick={() => openEditModal(member)}
 								class="preset-tonal-surface-500 btn btn-sm"
 								title="Edit member"
+								aria-label="Edit member"
 							>
 								<Edit2 class="h-4 w-4" />
 							</button>
@@ -352,22 +363,23 @@
 {#if showAddModal}
 	<div
 		class="fixed inset-0 z-50 flex items-center justify-center bg-black/50"
-		onclick={closeAddModal}
-		role="button"
-		tabindex="0"
-		onkeydown={(e) => e.key === 'Escape' && closeAddModal()}
+		onclick={(e) => e.target === e.currentTarget && closeAddModal()}
+		role="presentation"
 	>
 		<div
 			class="m-4 w-full max-w-md space-y-4 card p-6"
-			onclick={(e) => e.stopPropagation()}
-			onkeydown={(e) => e.stopPropagation()}
 			role="dialog"
+			aria-modal="true"
 			aria-labelledby="add-member-heading"
 			tabindex="-1"
 		>
 			<div class="flex items-center justify-between">
 				<h2 id="add-member-heading" class="text-xl font-bold">Add Member</h2>
-				<button onclick={closeAddModal} class="preset-tonal-surface-500 btn btn-sm">
+				<button
+					onclick={closeAddModal}
+					class="preset-tonal-surface-500 btn btn-sm"
+					aria-label="Close"
+				>
 					<X class="h-4 w-4" />
 				</button>
 			</div>
@@ -476,22 +488,23 @@
 {#if showEditModal && editingMember}
 	<div
 		class="fixed inset-0 z-50 flex items-center justify-center bg-black/50"
-		onclick={closeEditModal}
-		role="button"
-		tabindex="0"
-		onkeydown={(e) => e.key === 'Escape' && closeEditModal()}
+		onclick={(e) => e.target === e.currentTarget && closeEditModal()}
+		role="presentation"
 	>
 		<div
 			class="m-4 w-full max-w-md space-y-4 card p-6"
-			onclick={(e) => e.stopPropagation()}
-			onkeydown={(e) => e.stopPropagation()}
 			role="dialog"
+			aria-modal="true"
 			aria-labelledby="edit-member-heading"
 			tabindex="-1"
 		>
 			<div class="flex items-center justify-between">
 				<h2 id="edit-member-heading" class="text-xl font-bold">Edit Member</h2>
-				<button onclick={closeEditModal} class="preset-tonal-surface-500 btn btn-sm">
+				<button
+					onclick={closeEditModal}
+					class="preset-tonal-surface-500 btn btn-sm"
+					aria-label="Close"
+				>
 					<X class="h-4 w-4" />
 				</button>
 			</div>

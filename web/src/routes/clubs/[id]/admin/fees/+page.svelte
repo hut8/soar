@@ -229,7 +229,17 @@
 		if (isNaN(num)) return cost;
 		return `$${num.toFixed(2)}`;
 	}
+
+	// Listen on the window so Escape works wherever focus is
+	function handleKeydown(e: KeyboardEvent) {
+		if (e.key !== 'Escape') return;
+		if (showAddModal) closeAddModal();
+		else if (showEditModal) closeEditModal();
+		else if (showDeleteModal) closeDeleteModal();
+	}
 </script>
+
+<svelte:window onkeydown={handleKeydown} />
 
 <div class="container mx-auto max-w-4xl p-4">
 	<!-- Header -->
@@ -325,6 +335,7 @@
 													onclick={() => openEditModal(fee)}
 													class="preset-tonal-surface-500 btn btn-sm"
 													title="Edit"
+													aria-label="Edit tow fee"
 												>
 													<Edit2 class="h-4 w-4" />
 												</button>
@@ -332,6 +343,7 @@
 													onclick={() => openDeleteModal(fee)}
 													class="preset-tonal-error-500 btn btn-sm"
 													title="Delete"
+													aria-label="Delete tow fee"
 												>
 													<Trash2 class="h-4 w-4" />
 												</button>
@@ -366,16 +378,13 @@
 {#if showAddModal}
 	<div
 		class="fixed inset-0 z-50 flex items-center justify-center bg-black/50"
-		onclick={closeAddModal}
-		role="button"
-		tabindex="0"
-		onkeydown={(e) => e.key === 'Escape' && closeAddModal()}
+		onclick={(e) => e.target === e.currentTarget && closeAddModal()}
+		role="presentation"
 	>
 		<div
 			class="m-4 w-full max-w-md card p-6"
-			onclick={(e) => e.stopPropagation()}
-			onkeydown={(e) => e.stopPropagation()}
 			role="dialog"
+			aria-modal="true"
 			aria-labelledby="add-fee-heading"
 			tabindex="-1"
 		>
@@ -435,16 +444,13 @@
 {#if showEditModal && editingFee}
 	<div
 		class="fixed inset-0 z-50 flex items-center justify-center bg-black/50"
-		onclick={closeEditModal}
-		role="button"
-		tabindex="0"
-		onkeydown={(e) => e.key === 'Escape' && closeEditModal()}
+		onclick={(e) => e.target === e.currentTarget && closeEditModal()}
+		role="presentation"
 	>
 		<div
 			class="m-4 w-full max-w-md card p-6"
-			onclick={(e) => e.stopPropagation()}
-			onkeydown={(e) => e.stopPropagation()}
 			role="dialog"
+			aria-modal="true"
 			aria-labelledby="edit-fee-heading"
 			tabindex="-1"
 		>
@@ -504,16 +510,13 @@
 {#if showDeleteModal && deletingFee}
 	<div
 		class="fixed inset-0 z-50 flex items-center justify-center bg-black/50"
-		onclick={closeDeleteModal}
-		role="button"
-		tabindex="0"
-		onkeydown={(e) => e.key === 'Escape' && closeDeleteModal()}
+		onclick={(e) => e.target === e.currentTarget && closeDeleteModal()}
+		role="presentation"
 	>
 		<div
 			class="m-4 w-full max-w-md card p-6"
-			onclick={(e) => e.stopPropagation()}
-			onkeydown={(e) => e.stopPropagation()}
 			role="dialog"
+			aria-modal="true"
 			aria-labelledby="delete-fee-heading"
 			tabindex="-1"
 		>

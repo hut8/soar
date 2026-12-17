@@ -170,7 +170,15 @@
 				return type;
 		}
 	}
+
+	// Listen on the window so Escape works wherever focus is
+	function handleKeydown(e: KeyboardEvent) {
+		if (e.key !== 'Escape') return;
+		if (showAddModal) closeAddModal();
+	}
 </script>
+
+<svelte:window onkeydown={handleKeydown} />
 
 <div class="container mx-auto max-w-4xl p-4">
 	<div class="mb-6 flex items-center gap-4">
@@ -276,16 +284,13 @@
 {#if showAddModal}
 	<div
 		class="fixed inset-0 z-50 flex items-center justify-center bg-black/50"
-		onclick={closeAddModal}
-		role="button"
-		tabindex="0"
-		onkeydown={(e) => e.key === 'Escape' && closeAddModal()}
+		onclick={(e) => e.target === e.currentTarget && closeAddModal()}
+		role="presentation"
 	>
 		<div
 			class="m-4 w-full max-w-md card p-6"
-			onclick={(e) => e.stopPropagation()}
-			onkeydown={(e) => e.stopPropagation()}
 			role="dialog"
+			aria-modal="true"
 			aria-labelledby="create-charge-heading"
 			tabindex="-1"
 		>

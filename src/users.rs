@@ -111,6 +111,7 @@ pub struct EmailVerificationConfirm {
 // New request types for unified user/pilot management
 
 #[derive(Debug, Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct CreatePilotRequest {
     pub first_name: String,
     pub last_name: String,
@@ -219,5 +220,28 @@ impl User {
 impl From<User> for UserInfo {
     fn from(user: User) -> Self {
         user.to_user_info()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn create_pilot_request_accepts_web_ui_payload() {
+        let request: CreatePilotRequest = serde_json::from_value(serde_json::json!({
+            "firstName": "Amelia",
+            "lastName": "Earhart",
+            "isLicensed": true,
+            "isInstructor": false,
+            "isTowPilot": true,
+            "isExaminer": false,
+            "clubId": "550e8400-e29b-41d4-a716-446655440000",
+        }))
+        .unwrap();
+
+        assert_eq!(request.first_name, "Amelia");
+        assert!(request.is_tow_pilot);
+        assert!(request.club_id.is_some());
     }
 }
