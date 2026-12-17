@@ -3,7 +3,7 @@
 # create-release - Simplified release script for SOAR
 #
 # This script creates a GitHub Release which automatically triggers:
-# - Building x64 and ARM64 static binaries (via ci.yml)
+# - Building the x64 static binary (via ci.yml)
 # - Deploying to production (via ci.yml deploy-production job)
 # - Version is derived from the git tag (no version file commits needed!)
 #
@@ -172,7 +172,7 @@ if eval "$GH_CMD"; then
     info "Successfully created release $VERSION"
     echo ""
     info "The GitHub Actions workflow will now:"
-    echo "  1. Build x64 and ARM64 static binaries (ci.yml)"
+    echo "  1. Build the x64 static binary (ci.yml)"
     echo "  2. Run all tests and security audits"
     echo "  3. Deploy to production (ci.yml deploy-production job)"
     echo ""
