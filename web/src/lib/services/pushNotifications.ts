@@ -1,4 +1,4 @@
-import { serverCall } from '$lib/api/server';
+import { serverCall } from '$lib/api/client';
 import type {
 	PushSubscriptionView,
 	VapidPublicKeyResponse,

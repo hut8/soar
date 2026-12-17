@@ -564,7 +564,7 @@ try {
 ### API Integration
 ```typescript
 //  Server communication
-import { serverCall } from '$lib/api/server';
+import { serverCall } from '$lib/api/client';
 
 const response = await serverCall<AircraftListResponse>('/devices', {
     method: 'GET',

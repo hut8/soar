@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { Plane, ChevronLeft, ChevronRight, Activity, CheckCircle } from '@lucide/svelte';
-	import { serverCall } from '$lib/api/server';
+	import { serverCall } from '$lib/api/client';
 	import { onMount } from 'svelte';
 	import FlightsList from '$lib/components/FlightsList.svelte';
 	import type { Flight, PaginatedDataResponse } from '$lib/types';

@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { Switch, SegmentedControl } from '@skeletonlabs/skeleton-svelte';
 	import { Plus, X, Plane, Radio, Eye, Building2 } from '@lucide/svelte';
-	import { browser } from '$app/environment';
-	import { serverCall } from '$lib/api/server';
+	import { browser } from '$app/env';
+	import { serverCall } from '$lib/api/client';
 	import { watchlist } from '$lib/stores/watchlist';
 	import { auth } from '$lib/stores/auth';
 	import { AircraftRegistry } from '$lib/services/AircraftRegistry';
@@ -798,14 +798,15 @@
 													<div class="min-w-0 flex-1">
 														<div class="space-y-1">
 															<div class="flex items-center gap-2">
-																<span class="truncate text-lg font-medium"
-																	>{entry.aircraft.registration || 'Unknown Registration'}</span
-																>
+																<span class="truncate text-lg font-medium">
+																	{entry.aircraft.registration || 'Unknown Registration'}
+																</span>
 																{#if entry.aircraft.competitionNumber}
 																	<span
 																		class="flex-shrink-0 rounded bg-blue-100 px-2 py-1 text-xs font-medium text-blue-800 dark:bg-blue-900 dark:text-blue-100"
-																		>{entry.aircraft.competitionNumber}</span
 																	>
+																		{entry.aircraft.competitionNumber}
+																	</span>
 																{/if}
 															</div>
 															<div class="truncate text-sm text-surface-700 dark:text-surface-300">

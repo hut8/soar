@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { Hexagon, X, Loader, Radio } from '@lucide/svelte';
-	import { serverCall } from '$lib/api/server';
+	import { serverCall } from '$lib/api/client';
 	import type {
 		CoverageHexProperties,
 		FixWithAircraft,
@@ -19,13 +19,13 @@
 		dateRange,
 		receiverId,
 		altitudeFilter
-	} = $props<{
+	}: {
 		showModal: boolean;
 		hexProperties: CoverageHexProperties | null;
 		dateRange: { start: string; end: string };
 		receiverId?: string;
 		altitudeFilter?: { min: number; max: number };
-	}>();
+	} = $props();
 
 	let fixes = $state<FixWithAircraft[]>([]);
 	let total = $state(0);
@@ -291,9 +291,9 @@
 					{#if isLoadingReceivers}
 						<div class="flex items-center gap-2 p-4">
 							<Loader class="h-5 w-5 animate-spin text-primary-500" />
-							<span class="text-sm text-surface-600 dark:text-surface-400"
-								>Loading receivers...</span
-							>
+							<span class="text-sm text-surface-600 dark:text-surface-400">
+								Loading receivers...
+							</span>
 						</div>
 					{:else if receiversError}
 						<div
@@ -311,7 +311,7 @@
 						<div class="flex flex-wrap gap-3">
 							{#each receivers as receiver (receiver.id)}
 								<a
-									href={resolve(`/receivers/${receiver.id}`)}
+									href={resolve(`receivers/${receiver.id}`)}
 									class="flex items-center gap-2 rounded-lg bg-surface-100 px-4 py-3 transition-colors hover:bg-surface-200 dark:bg-surface-800 dark:hover:bg-surface-700"
 								>
 									<Radio size={16} class="text-primary-500" />
@@ -381,7 +381,7 @@
 											<td class="whitespace-nowrap">{formatTimestamp(fix.receivedAt)}</td>
 											<td>
 												{#if fix.aircraftId}
-													<a href={resolve(`/aircraft/${fix.aircraftId}`)} class="anchor text-sm">
+													<a href={resolve(`aircraft/${fix.aircraftId}`)} class="anchor text-sm">
 														{fix.aircraft
 															? getAircraftTitle(fix.aircraft)
 															: fix.source || 'Unknown'}
@@ -392,7 +392,7 @@
 											</td>
 											<td>
 												{#if fix.receiverId}
-													<a href={resolve(`/receivers/${fix.receiverId}`)} class="anchor text-sm">
+													<a href={resolve(`receivers/${fix.receiverId}`)} class="anchor text-sm">
 														{getReceiverCallsign(fix.receiverId)}
 													</a>
 												{:else}

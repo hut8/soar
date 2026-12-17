@@ -1,7 +1,7 @@
-import { browser } from '$app/environment';
+import { browser } from '$app/env';
 import { get } from 'svelte/store';
 import { auth } from '$lib/stores/auth';
-import { serverCall } from '$lib/api/server';
+import { serverCall } from '$lib/api/client';
 import { calculateDistance } from '$lib/geography';
 import type { DeviceOrientationEventWithCompass } from '$lib/types';
 import { getLogger } from '$lib/logging';

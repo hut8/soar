@@ -6,8 +6,8 @@
  * GeoJSON source and symbol layers for efficient rendering.
  */
 
-import type maplibregl from 'maplibre-gl';
-import { serverCall } from '$lib/api/server';
+import type * as maplibregl from 'maplibre-gl';
+import { serverCall } from '$lib/api/client';
 import { getLogger } from '$lib/logging';
 import type { Airport, DataListResponse, Runway } from '$lib/types';
 

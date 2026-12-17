@@ -2,7 +2,7 @@
 	import { onMount, onDestroy } from 'svelte';
 	import type { Viewer, Entity } from 'cesium';
 	import { Math as CesiumMath } from 'cesium';
-	import { serverCall } from '$lib/api/server';
+	import { serverCall } from '$lib/api/client';
 	import { createReceiverEntity } from '$lib/cesium/entities';
 	import type { Receiver, PaginatedDataResponse } from '$lib/types';
 	import { getLogger } from '$lib/logging';

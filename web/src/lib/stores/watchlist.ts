@@ -1,6 +1,6 @@
 import { writable, derived, get } from 'svelte/store';
-import { browser } from '$app/environment';
-import { serverCall } from '$lib/api/server';
+import { browser } from '$app/env';
+import { serverCall } from '$lib/api/client';
 import type {
 	WatchlistEntry,
 	WatchlistEntryWithAircraft,

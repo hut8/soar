@@ -1,9 +1,9 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { page } from '$app/stores';
+	import { page } from '$app/state';
 	import { goto } from '$app/navigation';
 	import { DollarSign, Plus, ArrowLeft, Trash2, Edit2, AlertCircle } from '@lucide/svelte';
-	import { serverCall } from '$lib/api/server';
+	import { serverCall } from '$lib/api/client';
 	import { auth } from '$lib/stores/auth';
 	import { getLogger } from '$lib/logging';
 	import { resolvedTimezone } from '$lib/stores/timezone';
@@ -33,7 +33,7 @@
 	let editingFee = $state<TowFeeView | null>(null);
 	let deletingFee = $state<TowFeeView | null>(null);
 
-	let clubId = $derived($page.params.id || '');
+	let clubId = $derived(page.params.id || '');
 	let isClubAdmin = $derived(
 		$auth.isAuthenticated &&
 			(($auth.user?.clubId === clubId && $auth.user?.isClubAdmin) || $auth.user?.isAdmin)

@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { setContext } from 'svelte';
-	import { page } from '$app/stores';
+	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
 	import {
 		Building,
@@ -13,7 +13,7 @@
 		CreditCard
 	} from '@lucide/svelte';
 	import { Progress } from '@skeletonlabs/skeleton-svelte';
-	import { serverCall } from '$lib/api/server';
+	import { serverCall } from '$lib/api/client';
 	import { auth } from '$lib/stores/auth';
 	import { getLogger } from '$lib/logging';
 	import type { ClubWithSoaring, DataResponse, StripeConnectStatusView } from '$lib/types';
@@ -36,13 +36,13 @@
 	let adminDropdownOpen = $state(false);
 	let clubHasPayments = $state(false);
 
-	let clubId = $derived($page.params.id || '');
+	let clubId = $derived(page.params.id || '');
 	let isMember = $derived($auth.isAuthenticated && $auth.user?.clubId === clubId);
 	let isClubAdmin = $derived(
 		$auth.isAuthenticated &&
 			(($auth.user?.clubId === clubId && $auth.user?.isClubAdmin) || $auth.user?.isAdmin)
 	);
-	let currentPath = $derived($page.url.pathname);
+	let currentPath = $derived(page.url.pathname);
 
 	let activeTab = $derived(
 		(() => {
@@ -163,7 +163,7 @@
 				class="mt-4 flex flex-wrap items-center gap-1 border-t border-surface-200 pt-4 dark:border-surface-700"
 			>
 				<a
-					href={resolve(`/clubs/${clubId}`)}
+					href={resolve(`clubs/${clubId}`)}
 					class="btn btn-sm {activeTab === 'info' ? 'preset-filled-primary-500' : 'preset-tonal'}"
 				>
 					<Info class="h-4 w-4" />
@@ -172,7 +172,7 @@
 
 				{#if isMember || $auth.user?.isAdmin}
 					<a
-						href={resolve(`/clubs/${clubId}/operations`)}
+						href={resolve(`clubs/${clubId}/operations`)}
 						class="btn btn-sm {activeTab === 'operations'
 							? 'preset-filled-primary-500'
 							: 'preset-tonal'}"
@@ -182,7 +182,7 @@
 					</a>
 
 					<a
-						href={resolve(`/clubs/${clubId}/members`)}
+						href={resolve(`clubs/${clubId}/members`)}
 						class="btn btn-sm {activeTab === 'members'
 							? 'preset-filled-primary-500'
 							: 'preset-tonal'}"
@@ -230,7 +230,7 @@
 								>
 									{#each adminSubItems as item (item.href)}
 										<a
-											href={resolve(`/clubs/${clubId}/${item.href}`)}
+											href={resolve(`clubs/${clubId}/${item.href}`)}
 											class="block px-4 py-2 text-sm hover:bg-surface-200 dark:hover:bg-surface-700 {currentPath.includes(
 												item.href
 											)

@@ -1,5 +1,5 @@
 import { redirect } from '@sveltejs/kit';
-import { browser } from '$app/environment';
+import { browser } from '$app/env';
 import type { PageLoad } from './$types';
 
 // Disable SSR for this page

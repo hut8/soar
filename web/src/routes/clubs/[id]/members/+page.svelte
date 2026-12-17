@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { onMount, getContext } from 'svelte';
-	import { page } from '$app/stores';
+	import { page } from '$app/state';
 	import { UserPlus, Check, X, Edit2 } from '@lucide/svelte';
-	import { serverCall } from '$lib/api/server';
+	import { serverCall } from '$lib/api/client';
 	import { auth } from '$lib/stores/auth';
 	import type { User, ClubWithSoaring, DataListResponse, DataResponse } from '$lib/types';
 	import { getLogger } from '$lib/logging';
@@ -37,7 +37,7 @@
 	// Edit state
 	let editingMember = $state<User | null>(null);
 
-	let clubId = $derived($page.params.id || '');
+	let clubId = $derived(page.params.id || '');
 	let userBelongsToClub = $derived($auth.isAuthenticated && $auth.user?.clubId === clubId);
 	let isClubAdmin = $derived(
 		$auth.isAuthenticated &&

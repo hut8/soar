@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { onMount, onDestroy } from 'svelte';
-	import { page } from '$app/stores';
+	import { page } from '$app/state';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { getLogger } from '$lib/logging';
@@ -29,7 +29,7 @@
 	} from '@lucide/svelte';
 	import { Progress, Tabs } from '@skeletonlabs/skeleton-svelte';
 	import Plotly from 'plotly.js-dist-min';
-	import { serverCall } from '$lib/api/server';
+	import { serverCall } from '$lib/api/client';
 	import { resolvedTimezone } from '$lib/stores/timezone';
 	import { theme } from '$lib/stores/theme';
 	import { formatISODateTime, formatRelative } from '$lib/utils/dateFormatters';
@@ -372,7 +372,7 @@
 		return suffix ? `${num}${suffix}` : `${num}`;
 	}
 
-	let receiverId = $derived($page.params.id || '');
+	let receiverId = $derived(page.params.id || '');
 
 	// Generate JSON-LD structured data for SEO (reactive to receiver changes)
 	let jsonLdScript = $derived.by(() => {
@@ -1124,7 +1124,7 @@
 											</div>
 											<div class="border-t border-surface-200 px-2 py-1.5 dark:border-surface-600">
 												<button
-													class="btn w-full btn-sm text-xs text-primary-500 hover:text-primary-600"
+													class="btn w-full text-xs text-primary-500 btn-sm hover:text-primary-600"
 													onclick={resetColumns}
 												>
 													<RotateCcw class="mr-1 h-3 w-3" />
@@ -1213,9 +1213,9 @@
 																{#if status.visibleSenders !== null}
 																	{status.visibleSenders}
 																	{#if status.senders !== null}
-																		<span class="text-surface-500-400-token"
-																			>/ {status.senders}</span
-																		>
+																		<span class="text-surface-500-400-token">
+																			/ {status.senders}
+																		</span>
 																	{/if}
 																{:else}
 																	—
@@ -1243,9 +1243,9 @@
 															<td class="text-xs">{formatNumericValue(status.ntpOffset, 'ms')}</td>
 														{/if}
 														{#if isColumnVisible('ntpCorrection')}
-															<td class="text-xs"
-																>{formatNumericValue(status.ntpCorrection, ' ppm')}</td
-															>
+															<td class="text-xs">
+																{formatNumericValue(status.ntpCorrection, ' ppm')}
+															</td>
 														{/if}
 														{#if isColumnVisible('latency')}
 															<td class="text-xs">{formatNumericValue(status.latency, 's')}</td>
@@ -1254,25 +1254,25 @@
 															<td class="text-xs">{status.rfCorrectionManual ?? '—'}</td>
 														{/if}
 														{#if isColumnVisible('rfCorrectionAutomatic')}
-															<td class="text-xs"
-																>{formatNumericValue(status.rfCorrectionAutomatic)}</td
-															>
+															<td class="text-xs">
+																{formatNumericValue(status.rfCorrectionAutomatic)}
+															</td>
 														{/if}
 														{#if isColumnVisible('noise')}
 															<td class="text-xs">{formatNumericValue(status.noise, ' dB')}</td>
 														{/if}
 														{#if isColumnVisible('sendersSignalQuality')}
-															<td class="text-xs"
-																>{formatNumericValue(status.sendersSignalQuality)}</td
-															>
+															<td class="text-xs">
+																{formatNumericValue(status.sendersSignalQuality)}
+															</td>
 														{/if}
 														{#if isColumnVisible('sendersMessages')}
 															<td class="text-xs">{status.sendersMessages ?? '—'}</td>
 														{/if}
 														{#if isColumnVisible('goodSendersSignalQuality')}
-															<td class="text-xs"
-																>{formatNumericValue(status.goodSendersSignalQuality)}</td
-															>
+															<td class="text-xs">
+																{formatNumericValue(status.goodSendersSignalQuality)}
+															</td>
 														{/if}
 														{#if isColumnVisible('goodSenders')}
 															<td class="text-xs">{status.goodSenders ?? '—'}</td>
@@ -1287,19 +1287,19 @@
 															<td class="text-xs">{status.name || '—'}</td>
 														{/if}
 														{#if isColumnVisible('demodulationSnrDb')}
-															<td class="text-xs"
-																>{formatNumericValue(status.demodulationSnrDb, ' dB')}</td
-															>
+															<td class="text-xs">
+																{formatNumericValue(status.demodulationSnrDb, ' dB')}
+															</td>
 														{/if}
 														{#if isColumnVisible('ognrPilotawareVersion')}
-															<td class="font-mono text-xs"
-																>{status.ognrPilotawareVersion || '—'}</td
-															>
+															<td class="font-mono text-xs">
+																{status.ognrPilotawareVersion || '—'}
+															</td>
 														{/if}
 														{#if isColumnVisible('unparsedData')}
-															<td class="max-w-xs truncate font-mono text-xs"
-																>{status.unparsedData || '—'}</td
-															>
+															<td class="max-w-xs truncate font-mono text-xs">
+																{status.unparsedData || '—'}
+															</td>
 														{/if}
 													</tr>
 													{#if showRawData}
@@ -1912,21 +1912,21 @@
 														<td class="font-mono text-xs">
 															{fix.latitude?.toFixed(4) ?? '—'}, {fix.longitude?.toFixed(4) ?? '—'}
 														</td>
-														<td
-															>{fix.altitudeMslFeet !== null && fix.altitudeMslFeet !== undefined
+														<td>
+															{fix.altitudeMslFeet !== null && fix.altitudeMslFeet !== undefined
 																? `${fix.altitudeMslFeet} ft`
-																: '—'}</td
-														>
-														<td
-															>{fix.groundSpeedKnots !== null && fix.groundSpeedKnots !== undefined
+																: '—'}
+														</td>
+														<td>
+															{fix.groundSpeedKnots !== null && fix.groundSpeedKnots !== undefined
 																? `${fix.groundSpeedKnots.toFixed(0)} kt`
-																: '—'}</td
-														>
-														<td
-															>{fix.snrDb !== null && fix.snrDb !== undefined
+																: '—'}
+														</td>
+														<td>
+															{fix.snrDb !== null && fix.snrDb !== undefined
 																? `${fix.snrDb.toFixed(1)} dB`
-																: '—'}</td
-														>
+																: '—'}
+														</td>
 													</tr>
 													{#if showRawFixes}
 														{@const rawDisplay = getFixRawMessageDisplay(fix.rawMessageId)}
@@ -2175,7 +2175,7 @@
 																					/>
 																				{:else}
 																					<a
-																						href={resolve(`/aircraft/${aircraftCount.aircraftId}`)}
+																						href={resolve(`aircraft/${aircraftCount.aircraftId}`)}
 																						class="font-mono text-primary-500 hover:text-primary-600"
 																					>
 																						{aircraftCount.aircraftId}
@@ -2204,7 +2204,7 @@
 																			<AircraftLink aircraft={aircraftCount.aircraft} size="sm" />
 																		{:else}
 																			<a
-																				href={resolve(`/aircraft/${aircraftCount.aircraftId}`)}
+																				href={resolve(`aircraft/${aircraftCount.aircraftId}`)}
 																				class="font-mono text-primary-500 hover:text-primary-600"
 																			>
 																				{aircraftCount.aircraftId}

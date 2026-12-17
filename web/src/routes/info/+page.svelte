@@ -160,95 +160,117 @@
 				<h4 class="text-lg font-semibold">Data Sources</h4>
 				<ul class="text-surface-600-300-token space-y-2">
 					<li>
-						<strong
-							><a
+						<strong>
+							<a
 								href="https://www.glidernet.org/"
 								target="_blank"
 								rel="noopener noreferrer"
-								class="text-primary-500 hover:underline">OGN APRS-IS</a
-							>:</strong
-						>
+								class="text-primary-500 hover:underline"
+							>
+								OGN APRS-IS
+							</a>:
+						</strong>
 						Real-time position reports from gliders and other aircraft via the Open Glider Network (<a
 							href="http://wiki.glidernet.org/"
 							target="_blank"
 							rel="noopener noreferrer"
-							class="text-primary-500 hover:underline">documentation</a
-						>)
+							class="text-primary-500 hover:underline"
+						>
+							documentation
+						</a>)
 					</li>
 					<li>
-						<strong
-							><a
+						<strong>
+							<a
 								href="https://davidmegginson.github.io/ourairports-data/"
 								target="_blank"
 								rel="noopener noreferrer"
-								class="text-primary-500 hover:underline">OurAirports</a
-							>:</strong
-						>
+								class="text-primary-500 hover:underline"
+							>
+								OurAirports
+							</a>:
+						</strong>
 						Comprehensive airport and runway data (<a
 							href="https://davidmegginson.github.io/ourairports-data/airports.csv"
 							target="_blank"
 							rel="noopener noreferrer"
-							class="text-primary-500 hover:underline">airports.csv</a
-						>,
+							class="text-primary-500 hover:underline"
+						>
+							airports.csv
+						</a>,
 						<a
 							href="https://davidmegginson.github.io/ourairports-data/runways.csv"
 							target="_blank"
 							rel="noopener noreferrer"
-							class="text-primary-500 hover:underline">runways.csv</a
-						>)
+							class="text-primary-500 hover:underline"
+						>
+							runways.csv
+						</a>)
 					</li>
 					<li>
-						<strong
-							><a
+						<strong>
+							<a
 								href="https://registry.faa.gov/"
 								target="_blank"
 								rel="noopener noreferrer"
-								class="text-primary-500 hover:underline">FAA Aircraft Registry</a
-							>:</strong
-						>
+								class="text-primary-500 hover:underline"
+							>
+								FAA Aircraft Registry
+							</a>:
+						</strong>
 						Aircraft registration data including N-numbers and ownership (<a
 							href="https://registry.faa.gov/database/ReleasableAircraft.zip"
 							target="_blank"
 							rel="noopener noreferrer"
-							class="text-primary-500 hover:underline">ReleasableAircraft.zip</a
-						>)
+							class="text-primary-500 hover:underline"
+						>
+							ReleasableAircraft.zip
+						</a>)
 					</li>
 					<li>
-						<strong
-							><a
+						<strong>
+							<a
 								href="https://turbo87.github.io/united-flarmnet/"
 								target="_blank"
 								rel="noopener noreferrer"
-								class="text-primary-500 hover:underline">United FlarmNet</a
-							>:</strong
-						>
+								class="text-primary-500 hover:underline"
+							>
+								United FlarmNet
+							</a>:
+						</strong>
 						Unified FlarmNet database for aircraft identification (<a
 							href="https://turbo87.github.io/united-flarmnet/united.fln"
 							target="_blank"
 							rel="noopener noreferrer"
-							class="text-primary-500 hover:underline">united.fln</a
-						>)
+							class="text-primary-500 hover:underline"
+						>
+							united.fln
+						</a>)
 					</li>
 					<li>
-						<strong
-							><a
+						<strong>
+							<a
 								href="https://www.kaggle.com/datasets/colmog/aircraft-and-aircraft-manufacturers"
 								target="_blank"
 								rel="noopener noreferrer"
-								class="text-primary-500 hover:underline">Aircraft and Manufacturers</a
-							>:</strong
-						>
+								class="text-primary-500 hover:underline"
+							>
+								Aircraft and Manufacturers
+							</a>:
+						</strong>
 						ICAO/IATA aircraft type codes with manufacturer and aircraft classification data
 					</li>
 					<li>
-						<strong
-							><a
+						<strong>
+							<a
 								href="https://registry.opendata.aws/terrain-tiles/"
 								target="_blank"
 								rel="noopener noreferrer"
-								class="text-primary-500 hover:underline">Terrain Tiles</a
-							>:</strong
-						>
+								class="text-primary-500 hover:underline"
+							>
+								Terrain Tiles
+							</a>:
+						</strong>
 						High-resolution digital elevation model from Mapzen for calculating altitude above ground
 						level (AGL)
 					</li>
@@ -264,9 +286,11 @@
 							href="https://www.glidernet.org/"
 							target="_blank"
 							rel="noopener noreferrer"
-							class="text-primary-500 hover:underline"><strong>Open Glider Network (OGN)</strong></a
-						>, a worldwide network of ground stations tracking aircraft equipped with FLARM and OGN
-						trackers.
+							class="text-primary-500 hover:underline"
+						>
+							<strong>Open Glider Network (OGN)</strong>
+						</a>, a worldwide network of ground stations tracking aircraft equipped with FLARM and
+						OGN trackers.
 					</p>
 					<p>
 						Airport data from OurAirports is licensed under the
@@ -275,8 +299,9 @@
 							target="_blank"
 							rel="noopener noreferrer"
 							class="text-primary-500 hover:underline"
-							><strong>Open Database License (ODbL)</strong></a
-						>. You are free to copy, distribute, and adapt the data, as long as you credit
+						>
+							<strong>Open Database License (ODbL)</strong>
+						</a>. You are free to copy, distribute, and adapt the data, as long as you credit
 						OurAirports and license your adapted database under ODbL.
 					</p>
 				</div>

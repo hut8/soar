@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { onMount, onDestroy, untrack } from 'svelte';
-	import maplibregl from 'maplibre-gl';
+	import * as maplibregl from '$lib/maplibre';
 	import 'maplibre-gl/dist/maplibre-gl.css';
 	import { goto } from '$app/navigation';
 	import { ArrowLeft, ChevronDown, ChevronUp, Palette } from '@lucide/svelte';
@@ -13,7 +13,7 @@
 		Flight,
 		Fix
 	} from '$lib/types';
-	import { serverCall } from '$lib/api/server';
+	import { serverCall } from '$lib/api/client';
 	import { resolvedTimezone } from '$lib/stores/timezone';
 	import { formatTime12h } from '$lib/utils/dateFormatters';
 	import FlightProfile from '$lib/components/FlightProfile.svelte';

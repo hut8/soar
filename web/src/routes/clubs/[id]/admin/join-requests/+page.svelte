@@ -1,10 +1,10 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { page } from '$app/stores';
+	import { page } from '$app/state';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { ArrowLeft, Check, X, Clock } from '@lucide/svelte';
-	import { serverCall } from '$lib/api/server';
+	import { serverCall } from '$lib/api/client';
 	import { auth } from '$lib/stores/auth';
 	import { getLogger } from '$lib/logging';
 	import { resolvedTimezone } from '$lib/stores/timezone';
@@ -23,7 +23,7 @@
 	let approvingId = $state<string | null>(null);
 	let rejectingId = $state<string | null>(null);
 
-	let clubId = $derived($page.params.id || '');
+	let clubId = $derived(page.params.id || '');
 	let isClubAdmin = $derived(
 		$auth.isAuthenticated &&
 			(($auth.user?.clubId === clubId && $auth.user?.isClubAdmin) || $auth.user?.isAdmin)
@@ -116,7 +116,7 @@
 	}
 
 	function goBack() {
-		goto(resolve(`/clubs/${clubId}`));
+		goto(resolve(`clubs/${clubId}`));
 	}
 </script>
 

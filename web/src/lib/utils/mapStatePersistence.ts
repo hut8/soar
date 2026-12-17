@@ -5,7 +5,7 @@
  * and map type preferences.
  */
 
-import { browser } from '$app/environment';
+import { browser } from '$app/env';
 import { getLogger } from '$lib/logging';
 
 const logger = getLogger(['soar', 'MapStatePersistence']);

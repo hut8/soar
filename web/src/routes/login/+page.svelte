@@ -1,10 +1,10 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
-	import { page } from '$app/stores';
+	import { page } from '$app/state';
 	import { auth } from '$lib/stores/auth';
 	import { authApi } from '$lib/api/auth';
-	import { ServerError } from '$lib/api/server';
+	import { ServerError } from '$lib/api/client';
 	import { resolve } from '$app/paths';
 
 	let email = '';
@@ -15,7 +15,7 @@
 
 	onMount(() => {
 		// Check for success message from URL parameters
-		const urlMessage = $page.url.searchParams.get('message');
+		const urlMessage = page.url.searchParams.get('message');
 		if (urlMessage) {
 			message = urlMessage;
 		}

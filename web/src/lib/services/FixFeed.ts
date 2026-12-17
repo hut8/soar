@@ -1,4 +1,4 @@
-import { browser, dev } from '$app/environment';
+import { browser, dev } from '$app/env';
 import type { Aircraft, FixWithExtras, AircraftSearchResponse } from '$lib/types';
 import { AircraftRegistry } from './AircraftRegistry';
 import { getLogger } from '$lib/logging';
@@ -462,7 +462,7 @@ export class FixFeed {
 		if (!browser) return { items: [], total: 0n, clustered: false };
 
 		try {
-			const { serverCall } = await import('$lib/api/server');
+			const { serverCall } = await import('$lib/api/client');
 			const response = await serverCall<AircraftSearchResponse>('/aircraft', {
 				params: {
 					south,

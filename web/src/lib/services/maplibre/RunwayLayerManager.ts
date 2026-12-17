@@ -5,7 +5,7 @@
  * Runway data comes from the AirportLayerManager (runways are part of airport data).
  */
 
-import type maplibregl from 'maplibre-gl';
+import type * as maplibregl from 'maplibre-gl';
 import { getLogger } from '$lib/logging';
 import type { Runway } from '$lib/types';
 
@@ -120,8 +120,7 @@ export class RunwayLayerManager {
 		// Check if sources exist
 		const existingSource = this.map.getSource(SOURCE_ID) as maplibregl.GeoJSONSource | undefined;
 		const existingEndpointsSource = this.map.getSource(ENDPOINTS_SOURCE_ID) as
-			| maplibregl.GeoJSONSource
-			| undefined;
+			maplibregl.GeoJSONSource | undefined;
 
 		if (existingSource && existingEndpointsSource) {
 			// Update existing sources

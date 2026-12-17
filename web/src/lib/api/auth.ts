@@ -1,5 +1,5 @@
 import type { User, DataResponse, LoginResponse } from '$lib/types';
-import { serverCall, ServerError } from './server';
+import { serverCall, ServerError } from './client';
 
 export type { LoginResponse };
 

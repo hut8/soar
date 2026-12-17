@@ -1,12 +1,12 @@
 <script lang="ts">
 	import { Switch } from '@skeletonlabs/skeleton-svelte';
 	import { X, Trash2 } from '@lucide/svelte';
-	import { browser } from '$app/environment';
+	import { browser } from '$app/env';
 	import { onMount } from 'svelte';
 	import { AircraftRegistry } from '$lib/services/AircraftRegistry';
 	import { toaster } from '$lib/toaster';
 	import { auth } from '$lib/stores/auth';
-	import { serverCall } from '$lib/api/server';
+	import { serverCall } from '$lib/api/client';
 	import { getLogger } from '$lib/logging';
 
 	const logger = getLogger(['soar', 'SettingsModal']);

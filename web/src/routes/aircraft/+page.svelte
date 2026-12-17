@@ -2,7 +2,7 @@
 	import { Search, Plane, Antenna, Building2, Activity, Filter } from '@lucide/svelte';
 	import { SegmentedControl } from '@skeletonlabs/skeleton-svelte';
 	import { SvelteSet } from 'svelte/reactivity';
-	import { serverCall } from '$lib/api/server';
+	import { serverCall } from '$lib/api/client';
 	import { getLogger } from '$lib/logging';
 	import ClubSelector from '$lib/components/ClubSelector.svelte';
 	import AircraftTile from '$lib/components/AircraftTile.svelte';

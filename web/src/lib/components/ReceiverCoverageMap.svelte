@@ -1,10 +1,10 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import maplibregl from 'maplibre-gl';
+	import * as maplibregl from '$lib/maplibre';
 	import 'maplibre-gl/dist/maplibre-gl.css';
 	import { MapboxOverlay } from '@deck.gl/mapbox';
 	import { H3HexagonLayer } from '@deck.gl/geo-layers';
-	import { serverCall } from '$lib/api/server';
+	import { serverCall } from '$lib/api/client';
 	import { getLogger } from '$lib/logging';
 
 	const logger = getLogger(['soar', 'ReceiverCoverageMap']);
@@ -17,12 +17,12 @@
 		receiverLatitude,
 		receiverLongitude,
 		height = '500px'
-	} = $props<{
+	}: {
 		receiverId: string;
 		receiverLatitude: number;
 		receiverLongitude: number;
 		height?: string;
-	}>();
+	} = $props();
 
 	let mapContainer: HTMLDivElement;
 	let map: maplibregl.Map | null = null;

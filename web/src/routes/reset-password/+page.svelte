@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { page } from '$app/stores';
+	import { page } from '$app/state';
 	import { goto } from '$app/navigation';
 	import { authApi, AuthApiError } from '$lib/api/auth';
 	import { resolve } from '$app/paths';
@@ -17,7 +17,7 @@
 
 	onMount(() => {
 		// Get token from URL params
-		const urlToken = $page.url.searchParams.get('token');
+		const urlToken = page.url.searchParams.get('token');
 		if (urlToken) {
 			token = urlToken;
 		} else {

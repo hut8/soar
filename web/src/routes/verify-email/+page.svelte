@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { page } from '$app/stores';
+	import { page } from '$app/state';
 	import { authApi } from '$lib/api/auth';
 	import { auth } from '$lib/stores/auth';
 	import { goto } from '$app/navigation';
@@ -13,7 +13,7 @@
 
 	onMount(async () => {
 		// Get token from URL params
-		const urlToken = $page.url.searchParams.get('token');
+		const urlToken = page.url.searchParams.get('token');
 		if (urlToken) {
 			token = urlToken;
 			await verifyEmail();

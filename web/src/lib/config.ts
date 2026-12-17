@@ -1,5 +1,5 @@
 // Central configuration file for client-side environment variables
-import { browser } from '$app/environment';
+import { browser } from '$app/env';
 
 // Google Maps API Key
 // Set via VITE_GOOGLE_MAPS_API_KEY environment variable

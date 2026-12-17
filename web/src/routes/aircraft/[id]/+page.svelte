@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { page } from '$app/stores';
+	import { page } from '$app/state';
+	import { toStore } from 'svelte/store';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import {
@@ -20,7 +21,7 @@
 		ChevronUp
 	} from '@lucide/svelte';
 	import { Progress } from '@skeletonlabs/skeleton-svelte';
-	import { serverCall } from '$lib/api/server';
+	import { serverCall } from '$lib/api/client';
 	import { auth } from '$lib/stores/auth';
 	import { watchlist } from '$lib/stores/watchlist';
 	import { getLogger } from '$lib/logging';
@@ -94,7 +95,9 @@
 	let watchlistLoading = false;
 	let watchlistAction: 'adding' | 'removing' | null = null;
 
-	$: aircraftId = $page.params.id || '';
+	// `$:` doesn't track $app/state, so bridge it through a store
+	const aircraftIdStore = toStore(() => page.params.id || '');
+	$: aircraftId = $aircraftIdStore;
 	$: isAdmin = $auth.user?.isAdmin === true;
 	$: isClubAdmin = $auth.user?.isClubAdmin === true && !!$auth.user?.clubId;
 	$: canAssignClub = isAdmin || isClubAdmin;
@@ -403,9 +406,9 @@
 				</p>
 				<p>
 					SOAR tracks gliders, sailplanes, and other aircraft using data from the Open Glider
-					Network (OGN) and ADS-B receivers worldwide. View <a href="/aircraft" class="anchor"
-						>all tracked aircraft</a
-					>
+					Network (OGN) and ADS-B receivers worldwide. View <a href="/aircraft" class="anchor">
+						all tracked aircraft
+					</a>
 					or <a href="/flights" class="anchor">recent flights</a>.
 				</p>
 			</div>
@@ -907,7 +910,7 @@
 								<div>
 									<dt class="text-surface-600-300-token mb-1 font-medium">Club</dt>
 									<dd>
-										<a href={resolve(`/clubs/${aircraft.clubId}`)} class="anchor">
+										<a href={resolve(`clubs/${aircraft.clubId}`)} class="anchor">
 											{clubName}
 										</a>
 									</dd>
@@ -928,9 +931,9 @@
 									<dt class="text-surface-600-300-token mb-1 font-medium">Status</dt>
 									<dd>
 										{getStatusCodeDescription(aircraftRegistration.statusCode)}
-										<span class="ml-1 text-xs text-surface-500"
-											>({aircraftRegistration.statusCode})</span
-										>
+										<span class="ml-1 text-xs text-surface-500">
+											({aircraftRegistration.statusCode})
+										</span>
 									</dd>
 								</div>
 							{/if}

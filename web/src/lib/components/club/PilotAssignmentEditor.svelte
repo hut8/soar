@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { UserPlus, X } from '@lucide/svelte';
-	import { serverCall } from '$lib/api/server';
+	import { serverCall } from '$lib/api/client';
 	import { getLogger } from '$lib/logging';
 	import { toaster } from '$lib/toaster';
 	import type { User } from '$lib/types';

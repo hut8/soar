@@ -89,7 +89,7 @@ SOAR is a comprehensive aircraft tracking and club management system with:
 
 5. **API Communication**
    ```typescript
-   import { serverCall } from '$lib/api/server';
+   import { serverCall } from '$lib/api/client';
 
    const response = await serverCall<AircraftResponse>('/devices', {
        method: 'GET',

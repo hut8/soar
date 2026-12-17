@@ -44,7 +44,7 @@ RUN curl -fsSL https://deb.nodesource.com/setup_24.x | bash - && \
 # Playwright: install system deps and Chromium browser binary.
 # Pin version to match web/package.json @playwright/test version.
 # When bumping Playwright in package.json, update this version too.
-ENV PLAYWRIGHT_VERSION=1.58.2
+ENV PLAYWRIGHT_VERSION=1.66.0
 RUN npx playwright@${PLAYWRIGHT_VERSION} install --with-deps chromium
 
 # Rust toolchain (stable with clippy, rustfmt, musl target)

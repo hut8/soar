@@ -3,7 +3,7 @@
 	import { resolve } from '$app/paths';
 	import { Clock, Check, X, ArrowLeft, Users } from '@lucide/svelte';
 	import { Progress } from '@skeletonlabs/skeleton-svelte';
-	import { serverCall } from '$lib/api/server';
+	import { serverCall } from '$lib/api/client';
 	import { auth } from '$lib/stores/auth';
 	import { toaster } from '$lib/toaster';
 	import type { Club, DataListResponse, DataResponse } from '$lib/types';
@@ -122,7 +122,7 @@
 						<div class="space-y-2">
 							<h3 class="text-lg font-semibold">
 								<a
-									href={resolve(`/clubs/${club.id}`)}
+									href={resolve(`clubs/${club.id}`)}
 									class="anchor text-primary-500 hover:text-primary-600"
 								>
 									{club.name}

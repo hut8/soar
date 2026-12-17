@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { page } from '$app/stores';
+	import { page } from '$app/state';
 	import { goto } from '$app/navigation';
 	import {
 		ArrowLeft,
@@ -10,7 +10,7 @@
 		AlertCircle,
 		Loader
 	} from '@lucide/svelte';
-	import { serverCall } from '$lib/api/server';
+	import { serverCall } from '$lib/api/client';
 	import { auth } from '$lib/stores/auth';
 	import type { ClubView } from '$lib/types/generated/ClubView';
 	import type { DataResponse, StripeConnectStatusView } from '$lib/types';
@@ -21,7 +21,7 @@
 	let error = $state('');
 	let actionLoading = $state(false);
 
-	let clubId = $derived($page.params.id || '');
+	let clubId = $derived(page.params.id || '');
 	let isClubAdmin = $derived(
 		$auth.isAuthenticated &&
 			(($auth.user?.clubId === clubId && $auth.user?.isClubAdmin) || $auth.user?.isAdmin)

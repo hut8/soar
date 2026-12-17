@@ -50,10 +50,13 @@
 	dayjs.extend(relativeTime);
 
 	// Props
-	let { showModal = $bindable(), selectedAircraft = $bindable() } = $props<{
+	let {
+		showModal = $bindable(),
+		selectedAircraft = $bindable()
+	}: {
 		showModal: boolean;
 		selectedAircraft: Aircraft | null;
-	}>();
+	} = $props();
 
 	// Reactive variables
 	let aircraftRegistration: AircraftRegistration | null = $state(null);
@@ -99,7 +102,7 @@
 
 		try {
 			// Import serverCall
-			const { serverCall } = await import('$lib/api/server');
+			const { serverCall } = await import('$lib/api/client');
 
 			// Load aircraft registration and model data from API
 			const [registrationResponse, modelResponse, flightResponse] = await Promise.all([
@@ -480,9 +483,9 @@
 										<dd class="text-sm">
 											{selectedAircraft.aircraftModel || 'Unknown'}
 											{#if selectedAircraft.icaoModelCode}
-												<span class="ml-1 text-xs text-surface-500"
-													>({selectedAircraft.icaoModelCode})</span
-												>
+												<span class="ml-1 text-xs text-surface-500">
+													({selectedAircraft.icaoModelCode})
+												</span>
 											{/if}
 										</dd>
 									</div>
@@ -751,9 +754,9 @@
 											{#if currentFlight.takeoffTime}
 												<span class="badge preset-filled-success-500 text-xs">From Takeoff</span>
 											{:else}
-												<span class="badge preset-filled-warning-500 text-xs"
-													>Detected Airborne</span
-												>
+												<span class="badge preset-filled-warning-500 text-xs">
+													Detected Airborne
+												</span>
 											{/if}
 										</dd>
 									</div>
@@ -1008,9 +1011,9 @@
 											<dt class="font-medium text-surface-600 dark:text-surface-400">Status</dt>
 											<dd>
 												{getStatusCodeDescription(aircraftRegistration.statusCode)}
-												<span class="ml-1 text-xs text-surface-500 dark:text-surface-500"
-													>({aircraftRegistration.statusCode})</span
-												>
+												<span class="ml-1 text-xs text-surface-500 dark:text-surface-500">
+													({aircraftRegistration.statusCode})
+												</span>
 											</dd>
 										</div>
 									{/if}

@@ -27,7 +27,7 @@ applyTo: "web/src/**/*.{ts,svelte}"
 <script lang="ts">
     import { Search } from '@lucide/svelte';
     import { Button } from '@skeletonlabs/skeleton-svelte';
-    import { serverCall } from '$lib/api/server';
+    import { serverCall } from '$lib/api/client';
 
     interface Props {
         initialQuery?: string;
@@ -148,7 +148,7 @@ export const prerender = true;
 ## API Communication
 
 ```typescript
-import { serverCall } from '$lib/api/server';
+import { serverCall } from '$lib/api/client';
 
 // GET request
 const response = await serverCall<AircraftResponse>('/devices', {

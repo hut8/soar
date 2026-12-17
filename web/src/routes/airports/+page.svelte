@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { Search, Plane, MapPin } from '@lucide/svelte';
 	import { resolve } from '$app/paths';
-	import { serverCall } from '$lib/api/server';
+	import { serverCall } from '$lib/api/client';
 	import { formatSnakeCase } from '$lib/formatters';
 	import { getLogger } from '$lib/logging';
 	import type { Airport, DataListResponse } from '$lib/types';
@@ -163,7 +163,7 @@
 								<tr>
 									<td>
 										<a
-											href={resolve(`/airports/${airport.id}`)}
+											href={resolve(`airports/${airport.id}`)}
 											class="anchor font-mono text-primary-500 hover:text-primary-600"
 										>
 											{getAirportCode(airport)}
@@ -209,7 +209,7 @@
 			<div class="space-y-4 p-4 md:hidden">
 				{#each airports as airport (airport.id)}
 					<a
-						href={resolve(`/airports/${airport.id}`)}
+						href={resolve(`airports/${airport.id}`)}
 						class="block card p-4 hover:ring-2 hover:ring-primary-500"
 					>
 						<div class="mb-2 flex items-start justify-between gap-2">

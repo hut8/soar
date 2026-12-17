@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { Combobox } from '@skeletonlabs/skeleton-svelte';
 	import { onMount } from 'svelte';
-	import { serverCall } from '$lib/api/server';
+	import { serverCall } from '$lib/api/client';
 	import type { ClubWithSoaring, ComboboxData, DataListResponse } from '$lib/types';
 	import { getLogger } from '$lib/logging';
 
@@ -124,8 +124,9 @@
 						<div class="flex w-full items-center space-x-2 bg-surface-50 dark:bg-surface-800">
 							<span class="flex-1 text-left">{clubItem.label}</span>
 							{#if clubItem.club.isSoaring}
-								<span class="rounded-full bg-primary-500 px-2 py-1 text-xs text-white">Soaring</span
-								>
+								<span class="rounded-full bg-primary-500 px-2 py-1 text-xs text-white">
+									Soaring
+								</span>
 							{/if}
 						</div>
 					</Combobox.Item>

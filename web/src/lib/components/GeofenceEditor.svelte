@@ -344,8 +344,7 @@
 							class="textarea"
 							bind:value={description}
 							placeholder="Optional description"
-							rows="2"
-						></textarea>
+							rows="2"></textarea>
 					</label>
 				</div>
 			</div>
@@ -392,9 +391,9 @@
 
 				{#if groundElevationFt !== null}
 					<div class="mt-2 rounded bg-surface-200 px-3 py-1.5 text-sm dark:bg-surface-700">
-						Ground elevation: <strong
-							>{Math.round(groundElevationFt).toLocaleString()} ft MSL</strong
-						>
+						Ground elevation: <strong>
+							{Math.round(groundElevationFt).toLocaleString()} ft MSL
+						</strong>
 					</div>
 				{/if}
 

@@ -10,7 +10,7 @@
 	import type { Flight, FlightDetails, Aircraft, DataResponse } from '$lib/types';
 	import TowAircraftLink from '$lib/components/TowAircraftLink.svelte';
 	import AircraftLink from '$lib/components/AircraftLink.svelte';
-	import { serverCall } from '$lib/api/server';
+	import { serverCall } from '$lib/api/client';
 	import { getLogger } from '$lib/logging';
 
 	const logger = getLogger(['soar', 'FlightsList']);
@@ -185,13 +185,10 @@
 										{#if aircraft}
 											<AircraftLink {aircraft} size="md" />
 										{:else}
-											<span class="font-medium"
-												>{flight.registration ||
-													formatAircraftAddress(
-														flight.deviceAddress,
-														flight.deviceAddressType
-													)}</span
-											>
+											<span class="font-medium">
+												{flight.registration ||
+													formatAircraftAddress(flight.deviceAddress, flight.deviceAddressType)}
+											</span>
 										{/if}
 										{#if flight.towedByAircraftId}
 											<span
@@ -354,9 +351,9 @@
 										<span>{flight.latestAltitudeMslFeet.toLocaleString()} ft MSL</span>
 									{/if}
 									{#if flight.latestAltitudeAglFeet !== null && flight.latestAltitudeAglFeet !== undefined}
-										<span class="text-surface-500-400-token"
-											>{flight.latestAltitudeAglFeet.toLocaleString()} ft AGL</span
-										>
+										<span class="text-surface-500-400-token">
+											{flight.latestAltitudeAglFeet.toLocaleString()} ft AGL
+										</span>
 									{/if}
 									{#if (flight.latestAltitudeMslFeet === null || flight.latestAltitudeMslFeet === undefined) && (flight.latestAltitudeAglFeet === null || flight.latestAltitudeAglFeet === undefined)}
 										<span>—</span>
@@ -408,10 +405,10 @@
 						{#if aircraft}
 							<AircraftLink {aircraft} size="md" />
 						{:else}
-							<span class="font-semibold"
-								>{flight.registration ||
-									formatAircraftAddress(flight.deviceAddress, flight.deviceAddressType)}</span
-							>
+							<span class="font-semibold">
+								{flight.registration ||
+									formatAircraftAddress(flight.deviceAddress, flight.deviceAddressType)}
+							</span>
 						{/if}
 					{/if}
 					{#if flight.aircraftCategory}
@@ -535,13 +532,13 @@
 				<div class="flex gap-4">
 					<div>
 						<span class="text-surface-500-400-token text-xs">Duration:</span>
-						<span class="font-semibold"
-							>{calculateFlightDuration(
+						<span class="font-semibold">
+							{calculateFlightDuration(
 								flight.createdAt,
 								flight.latestFixTimestamp,
 								flight.landingTime
-							)}</span
-						>
+							)}
+						</span>
 					</div>
 					{#if showEnd}
 						<div>
@@ -557,9 +554,9 @@
 							<span>{flight.latestAltitudeMslFeet.toLocaleString()} ft MSL</span>
 						{/if}
 						{#if flight.latestAltitudeAglFeet !== null && flight.latestAltitudeAglFeet !== undefined}
-							<span class="text-surface-500-400-token"
-								>/ {flight.latestAltitudeAglFeet.toLocaleString()} ft AGL</span
-							>
+							<span class="text-surface-500-400-token">
+								/ {flight.latestAltitudeAglFeet.toLocaleString()} ft AGL
+							</span>
 						{/if}
 					</div>
 				{/if}

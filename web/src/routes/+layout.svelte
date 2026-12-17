@@ -21,7 +21,7 @@
 	import { websocketStatus } from '$lib/stores/websocket-status';
 	import { onMount, onDestroy } from 'svelte';
 	import { startTracking, stopTracking } from '$lib/services/locationTracker';
-	import { dev, browser } from '$app/environment';
+	import { dev, browser } from '$app/env';
 	import { isStaging } from '$lib/config';
 	import { authApi } from '$lib/api/auth';
 	import RadarLoader from '$lib/components/RadarLoader.svelte';
@@ -73,7 +73,7 @@
 
 	// Reactive club operations path
 	let clubOpsPath = $derived(
-		$auth.user?.clubId ? resolve(`/clubs/${$auth.user.clubId}/operations`) : ''
+		$auth.user?.clubId ? resolve(`clubs/${$auth.user.clubId}/operations`) : ''
 	);
 	let hasClub = $derived($auth.isAuthenticated && !!$auth.user?.clubId);
 
@@ -272,9 +272,9 @@
 								<span class="text-xs font-medium">{label}</span>
 								{#if delay !== null}
 									<span class="text-xs opacity-60">·</span>
-									<span class="text-xs font-medium {delayColorClass(delay)}"
-										>{formatDelay(delay)}</span
-									>
+									<span class="text-xs font-medium {delayColorClass(delay)}">
+										{formatDelay(delay)}
+									</span>
 								{/if}
 								<RadarLoader />
 							</div>
@@ -435,7 +435,7 @@
 						{#if dev}
 							<div class="relative">
 								<button
-									class="preset-tonal-surface-500 btn btn-sm font-mono font-bold"
+									class="preset-tonal-surface-500 btn font-mono font-bold btn-sm"
 									onclick={() => (showBackendDropdown = !showBackendDropdown)}
 									title="Select backend environment"
 								>
@@ -525,12 +525,12 @@
 								</div>
 							{:else}
 								<div class="flex space-x-2">
-									<a href={loginPath} class="btn preset-filled-primary-500 btn-sm"
-										><LogIn /> Login</a
-									>
-									<a href={registerPath} class="btn preset-filled-primary-500 btn-sm"
-										><SignUp /> Sign Up</a
-									>
+									<a href={loginPath} class="btn preset-filled-primary-500 btn-sm">
+										<LogIn /> Login
+									</a>
+									<a href={registerPath} class="btn preset-filled-primary-500 btn-sm">
+										<SignUp /> Sign Up
+									</a>
 								</div>
 							{/if}
 						</div>

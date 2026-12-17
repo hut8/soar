@@ -3,23 +3,24 @@
 	import type { Airport, RunwayEnd } from '$lib/types';
 
 	// Props
-	let { showModal = $bindable(), selectedAirport = $bindable() } = $props<{
+	let {
+		showModal = $bindable(),
+		selectedAirport = $bindable()
+	}: {
 		showModal: boolean;
 		selectedAirport: Airport | null;
-	}>();
+	} = $props();
 
 	function closeModal() {
 		showModal = false;
 		selectedAirport = null;
 	}
 
-	function formatCoordinates(lat: string | null, lng: string | null): string {
-		if (!lat || !lng) return 'Unknown';
-		const latNum = parseFloat(lat);
-		const lngNum = parseFloat(lng);
-		const latDir = latNum >= 0 ? 'N' : 'S';
-		const lngDir = lngNum >= 0 ? 'E' : 'W';
-		return `${Math.abs(latNum).toFixed(4)}°${latDir}, ${Math.abs(lngNum).toFixed(4)}°${lngDir}`;
+	function formatCoordinates(lat: number | null, lng: number | null): string {
+		if (lat === null || lng === null) return 'Unknown';
+		const latDir = lat >= 0 ? 'N' : 'S';
+		const lngDir = lng >= 0 ? 'E' : 'W';
+		return `${Math.abs(lat).toFixed(4)}°${latDir}, ${Math.abs(lng).toFixed(4)}°${lngDir}`;
 	}
 
 	function formatElevation(elevationFt: number | null): string {
@@ -291,21 +292,21 @@
 												<table class="table-compact table-hover table">
 													<tbody>
 														<tr>
-															<td class="w-1/3 font-medium text-surface-600 dark:text-surface-400"
-																>Length</td
-															>
+															<td class="w-1/3 font-medium text-surface-600 dark:text-surface-400">
+																Length
+															</td>
 															<td>{formatRunwayLength(runway.lengthFt)}</td>
 														</tr>
 														<tr>
-															<td class="w-1/3 font-medium text-surface-600 dark:text-surface-400"
-																>Width</td
-															>
+															<td class="w-1/3 font-medium text-surface-600 dark:text-surface-400">
+																Width
+															</td>
 															<td>{formatRunwayWidth(runway.widthFt)}</td>
 														</tr>
 														<tr>
-															<td class="w-1/3 font-medium text-surface-600 dark:text-surface-400"
-																>Surface</td
-															>
+															<td class="w-1/3 font-medium text-surface-600 dark:text-surface-400">
+																Surface
+															</td>
 															<td>{runway.surface || 'Unknown'}</td>
 														</tr>
 													</tbody>
@@ -345,22 +346,22 @@
 																<tbody>
 																	{#if runway.low.headingDegt !== null}
 																		<tr>
-																			<td class="text-xs text-surface-600 dark:text-surface-400"
-																				>True Hdg</td
-																			>
-																			<td class="text-xs font-medium"
-																				>{formatHeading(runway.low.headingDegt)}</td
-																			>
+																			<td class="text-xs text-surface-600 dark:text-surface-400">
+																				True Hdg
+																			</td>
+																			<td class="text-xs font-medium">
+																				{formatHeading(runway.low.headingDegt)}
+																			</td>
 																		</tr>
 																	{/if}
 																	{#if runway.low.displacedThresholdFt}
 																		<tr>
-																			<td class="text-xs text-surface-600 dark:text-surface-400"
-																				>Displaced</td
-																			>
-																			<td class="text-xs font-medium"
-																				>{runway.low.displacedThresholdFt} ft</td
-																			>
+																			<td class="text-xs text-surface-600 dark:text-surface-400">
+																				Displaced
+																			</td>
+																			<td class="text-xs font-medium">
+																				{runway.low.displacedThresholdFt} ft
+																			</td>
 																		</tr>
 																	{/if}
 																</tbody>
@@ -400,22 +401,22 @@
 																<tbody>
 																	{#if runway.high.headingDegt !== null}
 																		<tr>
-																			<td class="text-xs text-surface-600 dark:text-surface-400"
-																				>True Hdg</td
-																			>
-																			<td class="text-xs font-medium"
-																				>{formatHeading(runway.high.headingDegt)}</td
-																			>
+																			<td class="text-xs text-surface-600 dark:text-surface-400">
+																				True Hdg
+																			</td>
+																			<td class="text-xs font-medium">
+																				{formatHeading(runway.high.headingDegt)}
+																			</td>
 																		</tr>
 																	{/if}
 																	{#if runway.high.displacedThresholdFt}
 																		<tr>
-																			<td class="text-xs text-surface-600 dark:text-surface-400"
-																				>Displaced</td
-																			>
-																			<td class="text-xs font-medium"
-																				>{runway.high.displacedThresholdFt} ft</td
-																			>
+																			<td class="text-xs text-surface-600 dark:text-surface-400">
+																				Displaced
+																			</td>
+																			<td class="text-xs font-medium">
+																				{runway.high.displacedThresholdFt} ft
+																			</td>
 																		</tr>
 																	{/if}
 																</tbody>

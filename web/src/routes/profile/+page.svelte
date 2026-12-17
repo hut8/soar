@@ -3,7 +3,7 @@
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { onMount } from 'svelte';
-	import { serverCall } from '$lib/api/server';
+	import { serverCall } from '$lib/api/client';
 	import type { Club, DataResponse } from '$lib/types';
 	import { X, Mail, Trash2, Bell, Loader2, ExternalLink } from '@lucide/svelte';
 	import type { ReceiverAlertView, DataListResponse } from '$lib/types';
@@ -264,7 +264,7 @@
 								<span class="text-error-500">{clubError}</span>
 							{:else if clubName}
 								<a
-									href={resolve(`/clubs/${$auth.user.clubId}`)}
+									href={resolve(`clubs/${$auth.user.clubId}`)}
 									class="text-primary-500 underline hover:text-primary-600"
 								>
 									{clubName}
@@ -354,7 +354,7 @@
 				<div class="space-y-3">
 					{#each receiverAlerts as ra (ra.id)}
 						<a
-							href={resolve(`/receivers/${ra.receiverId}`)}
+							href={resolve(`receivers/${ra.receiverId}`)}
 							class="border-surface-200-700-token hover:bg-surface-100-800-token flex items-center justify-between rounded-lg border p-3 transition-colors"
 						>
 							<div>

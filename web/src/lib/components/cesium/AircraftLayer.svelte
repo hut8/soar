@@ -10,7 +10,7 @@
 	import { FixFeed, type FixFeedEvent } from '$lib/services/FixFeed';
 	import type { Aircraft, Fix } from '$lib/types';
 	import { isAircraftItem, isClusterItem } from '$lib/types';
-	import { browser } from '$app/environment';
+	import { browser } from '$app/env';
 	import { altitudeToColor, formatAltitudeWithTime } from '$lib/utils/mapColors';
 	import { getAircraftTitle } from '$lib/formatters';
 	import { getLogger } from '$lib/logging';

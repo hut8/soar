@@ -1,9 +1,10 @@
 <script lang="ts">
 	import { onMount, getContext } from 'svelte';
-	import { page } from '$app/stores';
+	import { page } from '$app/state';
+	import { toStore } from 'svelte/store';
 	import { MapPin, Plane, Navigation, UserCheck, ExternalLink, Pencil, X } from '@lucide/svelte';
 	import { Progress } from '@skeletonlabs/skeleton-svelte';
-	import { serverCall, ServerError } from '$lib/api/server';
+	import { serverCall, ServerError } from '$lib/api/client';
 	import { authApi } from '$lib/api/auth';
 	import { auth } from '$lib/stores/auth';
 	import AircraftTile from '$lib/components/AircraftTile.svelte';
@@ -40,7 +41,9 @@
 	let pendingJoinRequest: ClubJoinRequestView | null = null;
 	let requestingToJoin = false;
 
-	$: clubId = $page.params.id || '';
+	// `$:` doesn't track $app/state, so bridge it through a store
+	const clubIdStore = toStore(() => page.params.id || '');
+	$: clubId = $clubIdStore;
 	$: isCurrentClub = $auth.user?.clubId === clubId;
 	$: club = $clubStore.club;
 	$: isClubAdmin =
@@ -358,9 +361,9 @@
 				<fieldset
 					class="space-y-3 rounded-lg border border-surface-300 p-4 dark:border-surface-600"
 				>
-					<legend class="px-2 text-sm font-semibold text-surface-600 dark:text-surface-400"
-						>Address</legend
-					>
+					<legend class="px-2 text-sm font-semibold text-surface-600 dark:text-surface-400">
+						Address
+					</legend>
 					<div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
 						<label class="label">
 							<span>Street</span>

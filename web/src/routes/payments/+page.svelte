@@ -9,7 +9,7 @@
 		AlertCircle,
 		Loader
 	} from '@lucide/svelte';
-	import { serverCall } from '$lib/api/server';
+	import { serverCall } from '$lib/api/client';
 	import type { DataListResponse, DataResponse, PaymentView, CheckoutResponse } from '$lib/types';
 	import { resolvedTimezone } from '$lib/stores/timezone';
 	import { formatDate as fmtDate } from '$lib/utils/dateFormatters';

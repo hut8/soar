@@ -1,6 +1,6 @@
 import * as Sentry from '@sentry/sveltekit';
 import { replayIntegration } from '@sentry/sveltekit';
-import type { HandleClientError } from '@sveltejs/kit';
+import type { HandleClientError } from '@sveltejs/kit/hooks';
 import { configureLogging, getLogger } from '$lib/logging';
 
 const logger = getLogger(['soar', 'hooks']);

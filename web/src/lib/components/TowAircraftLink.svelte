@@ -2,7 +2,7 @@
 	import { onMount } from 'svelte';
 	import { Plane, ExternalLink } from '@lucide/svelte';
 	import { AircraftRegistry } from '$lib/services/AircraftRegistry';
-	import { serverCall } from '$lib/api/server';
+	import { serverCall } from '$lib/api/client';
 	import type { Aircraft, DataResponse } from '$lib/types';
 	import AircraftLink from '$lib/components/AircraftLink.svelte';
 	import { getLogger } from '$lib/logging';
