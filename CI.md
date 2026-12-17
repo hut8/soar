@@ -12,7 +12,7 @@ The SOAR project uses GitHub Actions for CI/CD with the following workflows:
 
 ## Manual ARM64 Build
 
-The ARM64 static musl build has been moved to a separate workflow to save CI resources. To trigger an ARM64 build:
+The ARM64 binary was only used by the `radar` host, which is out of service (December 2026), so the ARM64 job in `ci.yml` is commented out. It can still be built with a separate workflow. To trigger an ARM64 build:
 
 1. Go to the **Actions** tab in GitHub
 2. Select **Build ARM64 Release (Manual)** from the workflows list
