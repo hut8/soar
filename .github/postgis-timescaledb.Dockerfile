@@ -1,5 +1,5 @@
 # Custom PostgreSQL + PostGIS + TimescaleDB image for CI
-FROM postgis/postgis:17-3.5
+FROM postgis/postgis:17-3.6
 
 # Install dependencies for adding apt repository
 RUN apt-get update && \

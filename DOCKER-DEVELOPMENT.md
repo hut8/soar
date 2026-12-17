@@ -28,7 +28,7 @@ docker-compose -f docker-compose.dev.yml --env-file .env.docker up
 
 The Docker development environment includes:
 
-- **PostgreSQL 17 + PostGIS 3.5 + TimescaleDB + H3**: Custom-built database with all required extensions
+- **PostgreSQL 17 + PostGIS 3.6 + TimescaleDB + H3**: Custom-built database with all required extensions
 - **NATS**: Message broker for real-time aircraft tracking
 - **Rust Backend**: API server with hot reload via `cargo-watch`
 - **SvelteKit Frontend**: Web UI with Vite hot module replacement
