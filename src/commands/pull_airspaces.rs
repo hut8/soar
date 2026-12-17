@@ -9,30 +9,13 @@ use std::fs;
 use std::path::Path;
 use tracing::{error, info};
 
+use super::data_dirs;
 use soar::airspace::{AirspaceSource, NewAirspace};
 use soar::airspaces_repo::AirspacesRepository;
 use soar::openaip_client::{
     OpenAipClient, map_airspace_type, map_altitude_reference, map_altitude_unit, map_icao_class,
 };
 use soar::schema::airspace_sync_log;
-
-/// Get the airspaces data directory based on environment
-fn get_airspaces_directory(date: &str) -> Result<String> {
-    let soar_env = env::var("SOAR_ENV").unwrap_or_default();
-    let is_production = soar_env == "production";
-    let is_staging = soar_env == "staging";
-
-    if is_production {
-        Ok(format!("/tmp/soar/airspaces-{}", date))
-    } else if is_staging {
-        Ok(format!("/tmp/soar/staging/airspaces-{}", date))
-    } else {
-        // Use ~/.cache/soar for development
-        let home_dir =
-            env::var("HOME").map_err(|_| anyhow::anyhow!("HOME environment variable not set"))?;
-        Ok(format!("{}/.cache/soar/airspaces-{}", home_dir, date))
-    }
-}
 
 pub async fn handle_pull_airspaces(
     diesel_pool: Pool<ConnectionManager<PgConnection>>,
@@ -49,7 +32,7 @@ pub async fn handle_pull_airspaces(
 
     // Create temporary directory with date
     let date = Local::now().format("%Y%m%d").to_string();
-    let temp_dir = get_airspaces_directory(&date)?;
+    let temp_dir = data_dirs::dated_directory(data_dirs::AIRSPACES_PREFIX, &date)?;
     info!("Creating airspaces directory: {}", temp_dir);
     fs::create_dir_all(&temp_dir)?;
 

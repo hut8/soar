@@ -1,4 +1,5 @@
 pub mod archive;
+mod data_dirs;
 pub mod dump_aircraft_dbs;
 pub mod fix_address_types;
 pub mod ingest;

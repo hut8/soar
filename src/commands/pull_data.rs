@@ -1,4 +1,4 @@
-use anyhow::{Context, Result};
+use anyhow::Result;
 use chrono::Local;
 use diesel::PgConnection;
 use diesel::r2d2::ConnectionManager;
@@ -6,27 +6,7 @@ use r2d2::Pool;
 use std::{env, fs, io};
 use tracing::{info, warn};
 
-/// Get the data directory based on environment
-///
-/// In production (SOAR_ENV=production), uses /tmp/soar/data-{date}
-/// In staging (SOAR_ENV=staging), uses /tmp/soar/staging/data-{date}
-/// In development, uses ~/.cache/soar/data-{date}
-fn get_data_directory(date: &str) -> Result<String> {
-    let soar_env = env::var("SOAR_ENV").unwrap_or_default();
-    let is_production = soar_env == "production";
-    let is_staging = soar_env == "staging";
-
-    if is_production {
-        Ok(format!("/tmp/soar/data-{}", date))
-    } else if is_staging {
-        Ok(format!("/tmp/soar/staging/data-{}", date))
-    } else {
-        // Use ~/.cache/soar for development
-        let home_dir =
-            env::var("HOME").map_err(|_| anyhow::anyhow!("HOME environment variable not set"))?;
-        Ok(format!("{}/.cache/soar/data-{}", home_dir, date))
-    }
-}
+use super::data_dirs;
 
 async fn download_with_retry(
     client: &reqwest::Client,
@@ -164,8 +144,9 @@ pub async fn handle_pull_data(diesel_pool: Pool<ConnectionManager<PgConnection>>
     });
 
     // Create temporary directory with date only (no time)
-    let date = Local::now().format("%Y%m%d").to_string();
-    let temp_dir = get_data_directory(&date)?;
+    let today = Local::now().date_naive();
+    let date = today.format("%Y%m%d").to_string();
+    let temp_dir = data_dirs::dated_directory(data_dirs::DATA_PREFIX, &date)?;
 
     info!("Creating data directory: {}", temp_dir);
     fs::create_dir_all(&temp_dir)?;
@@ -176,15 +157,26 @@ pub async fn handle_pull_data(diesel_pool: Pool<ConnectionManager<PgConnection>>
     // Pull receiver data from OGN RDB
     let receivers_path = format!("{}/receivers.json", temp_dir);
     info!("Pulling receiver data from OGN RDB...");
-    if !std::path::Path::new(&receivers_path).exists() {
-        soar::fetch_receivers::fetch_receivers(&receivers_path).await?;
-        info!("Receivers data saved to: {}", receivers_path);
-    } else {
+    let receivers_path = if std::path::Path::new(&receivers_path).exists() {
         info!(
             "Receivers file already exists, skipping: {}",
             receivers_path
         );
-    }
+        Some(receivers_path)
+    } else {
+        // An outage of the OGN wiki must not block the rest of the import;
+        // receivers already in the database are left as they are
+        match soar::fetch_receivers::fetch_receivers(&receivers_path).await {
+            Ok(_) => {
+                info!("Receivers data saved to: {}", receivers_path);
+                Some(receivers_path)
+            }
+            Err(e) => {
+                warn!("Receiver fetch failed (non-fatal): {}", e);
+                None
+            }
+        }
+    };
 
     // Download airports.csv
     let airports_url = "https://davidmegginson.github.io/ourairports-data/airports.csv";
@@ -267,13 +259,17 @@ pub async fn handle_pull_data(diesel_pool: Pool<ConnectionManager<PgConnection>>
         Some(master_path),  // aircraft_registrations
         Some(airports_path),
         Some(runways_path),
-        Some(receivers_path),
+        receivers_path,
         Some(flarmnet_path),
         Some(adsb_json_path), // adsb_exchange
         true,
         true,
     )
     .await?;
+
+    // Prune only once today's data has been downloaded and the load has run, so that a run of
+    // failed imports never deletes the last good copy
+    data_dirs::prune_old_directories(&data_dirs::base_directory()?, today);
 
     // Pull FAA NASR airspace data (authoritative US airspace boundaries)
     info!("Pulling FAA NASR airspace data...");
@@ -321,16 +317,8 @@ pub async fn handle_pull_data(diesel_pool: Pool<ConnectionManager<PgConnection>>
 /// Get the path to the NASR edition marker file.
 /// This file stores the edition date of the last successfully imported NASR data.
 fn get_nasr_edition_marker_path() -> Result<String> {
-    let soar_env = env::var("SOAR_ENV").unwrap_or_default();
-    let base = if soar_env == "production" {
-        "/tmp/soar".to_string()
-    } else if soar_env == "staging" {
-        "/tmp/soar/staging".to_string()
-    } else {
-        let home = env::var("HOME").context("HOME not set")?;
-        format!("{}/.cache/soar", home)
-    };
-    Ok(format!("{}/nasr_edition.txt", base))
+    let base = data_dirs::base_directory()?;
+    Ok(format!("{}/nasr_edition.txt", base.display()))
 }
 
 /// Delete US OpenAIP airspaces since FAA NASR data is authoritative.
