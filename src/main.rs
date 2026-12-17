@@ -33,10 +33,50 @@ use migration_email_reporter::{
 // Embed migrations at compile time
 pub const MIGRATIONS: EmbeddedMigrations = embed_migrations!("migrations/");
 
+/// How long `soar migrate` waits for another migration to finish before giving up
+const MIGRATION_LOCK_TIMEOUT: Duration = Duration::from_secs(5 * 60);
+const MIGRATION_LOCK_RETRY_INTERVAL: Duration = Duration::from_secs(5);
+
 #[derive(QueryableByName)]
 struct LockResult {
     #[diesel(sql_type = diesel::sql_types::Bool)]
     pg_try_advisory_lock: bool,
+}
+
+#[derive(QueryableByName)]
+struct UnlockResult {
+    #[diesel(sql_type = diesel::sql_types::Bool)]
+    pg_advisory_unlock: bool,
+}
+
+/// Release the migration lock, warning if this session did not actually hold it.
+///
+/// `pg_advisory_unlock` returns false rather than failing in that case, which means the
+/// lock is still held by another session (e.g. because a pooler switched connections).
+fn release_migration_lock(connection: &mut PgConnection, lock_id: i64) {
+    match diesel::sql_query(format!("SELECT pg_advisory_unlock({lock_id})"))
+        .get_result::<UnlockResult>(connection)
+    {
+        Ok(result) if result.pg_advisory_unlock => info!("Migration lock released"),
+        Ok(_) => warn!(
+            "Migration lock was not held by this session and may still be held by another one. \
+             Migrations must connect directly to PostgreSQL, not through a transaction pooler"
+        ),
+        // Don't fail - the lock is released when the session ends anyway
+        Err(e) => warn!("Failed to release migration lock: {e}"),
+    }
+}
+
+/// Add connection parameters to a database URL.
+///
+/// libpq lets a `port` parameter override the port earlier in the URL.
+fn build_database_url(base_url: &str, app_name: &str, port: Option<u16>) -> String {
+    let separator = if base_url.contains('?') { '&' } else { '?' };
+    let mut url = format!("{base_url}{separator}application_name={app_name}");
+    if let Some(port) = port {
+        url.push_str(&format!("&port={port}"));
+    }
+    url
 }
 
 #[derive(Parser)]
@@ -473,7 +513,7 @@ async fn setup_diesel_database(
     dotenvy::dotenv().ok();
 
     // Get the database URL from environment variables
-    let mut database_url =
+    let base_database_url =
         env::var("DATABASE_URL").expect("DATABASE_URL must be set in environment variables");
 
     // Construct application_name from command and environment
@@ -484,9 +524,22 @@ async fn setup_diesel_database(
         _ => app_name_prefix.to_string(), // production or other
     };
 
+    // DATABASE_URL points at pgdog, whose transaction pooling can run each query in a
+    // different PostgreSQL session. The migration lock belongs to a single session, so
+    // migrations must bypass pgdog. Set by soar-migrate@.service.
+    let direct_port = match env::var("MIGRATION_DATABASE_PORT") {
+        Ok(port) if run_migrations => Some(
+            port.parse::<u16>()
+                .with_context(|| format!("Invalid MIGRATION_DATABASE_PORT: {port}"))?,
+        ),
+        _ => None,
+    };
+    if let Some(port) = direct_port {
+        info!("Connecting directly to PostgreSQL on port {port} for migrations");
+    }
+
     // Append application_name to DATABASE_URL for PostgreSQL connection tracking
-    let separator = if database_url.contains('?') { '&' } else { '?' };
-    database_url = format!("{}{}application_name={}", database_url, separator, app_name);
+    let database_url = build_database_url(&base_database_url, &app_name, direct_port);
 
     info!(
         "Connecting to PostgreSQL with application_name: {}",
@@ -515,7 +568,7 @@ async fn setup_diesel_database(
         .build(manager)
         .map_err(|e| anyhow::anyhow!("Failed to create Diesel connection pool: {e}"))?;
 
-    info!("Successfully created Diesel connection pool (max connections: 75, via pgdog)");
+    info!("Successfully created Diesel connection pool (max connections: 75)");
 
     // Skip migrations if not requested (staging/production services should use `soar migrate`)
     if !run_migrations {
@@ -536,12 +589,13 @@ async fn setup_diesel_database(
 
     // Use a fixed, unique lock ID for migrations (arbitrary but consistent)
     // This ensures only one process can run migrations at a time
-    let migration_lock_id = 19150118; // Ordinal Positions of "SOAR" in English alphabet: S(19) O(15) A(1) R(18)
+    let migration_lock_id: i64 = 19150118; // Ordinal Positions of "SOAR" in English alphabet: S(19) O(15) A(1) R(18)
 
     // Use session-scoped advisory lock with retry logic
     info!("Attempting to acquire migration lock...");
 
-    // Try to acquire the lock with retries (indefinite, 5 second intervals)
+    // Try to acquire the lock with retries, giving up if it stays unavailable
+    let lock_wait_start = Instant::now();
     let mut attempts = 0;
     let mut lock_acquired = false;
 
@@ -560,11 +614,21 @@ async fn setup_diesel_database(
             info!("Migration lock acquired on attempt {}", attempts + 1);
         } else {
             attempts += 1;
+            if lock_wait_start.elapsed() >= MIGRATION_LOCK_TIMEOUT {
+                return Err(anyhow::anyhow!(
+                    "Migration lock still unavailable after {} seconds. No migrations were run. \
+                     Find the session holding it with: \
+                     SELECT pid FROM pg_locks WHERE locktype = 'advisory' AND objid = {}",
+                    lock_wait_start.elapsed().as_secs(),
+                    migration_lock_id
+                ));
+            }
             info!(
-                "Migration lock unavailable, retrying in 5 seconds... (attempt {})",
+                "Migration lock unavailable, retrying in {} seconds... (attempt {})",
+                MIGRATION_LOCK_RETRY_INTERVAL.as_secs(),
                 attempts
             );
-            std::thread::sleep(std::time::Duration::from_secs(5));
+            std::thread::sleep(MIGRATION_LOCK_RETRY_INTERVAL);
         }
     }
 
@@ -607,22 +671,13 @@ async fn setup_diesel_database(
                 let migration_names: Vec<String> =
                     applied_migrations.iter().map(|m| m.to_string()).collect();
 
-                // Release the advisory lock after successful migrations
-                if let Err(e) =
-                    diesel::sql_query(format!("SELECT pg_advisory_unlock({migration_lock_id})"))
-                        .execute(&mut connection)
-                {
-                    // Log but don't fail - lock will be released when connection closes anyway
-                    eprintln!("Warning: Failed to release migration lock: {e}");
-                }
+                release_migration_lock(&mut connection, migration_lock_id);
 
                 Ok(migration_names)
             }
             Err(migration_error) => {
                 // Release the advisory lock even if migrations failed
-                let _ =
-                    diesel::sql_query(format!("SELECT pg_advisory_unlock({migration_lock_id})"))
-                        .execute(&mut connection);
+                release_migration_lock(&mut connection, migration_lock_id);
 
                 Err(format!("{migration_error}"))
             }
@@ -672,7 +727,6 @@ async fn setup_diesel_database(
                 }
             }
             info!("Database migrations completed successfully");
-            info!("Migration lock released");
 
             // Dump schema to schema.sql (non-production only)
             dump_schema_if_non_production(&database_url_for_dump_clone)?;
@@ -680,7 +734,6 @@ async fn setup_diesel_database(
             migration_names
         }
         Err(migration_error) => {
-            info!("Migration lock released after failure");
             return Err(anyhow::anyhow!(
                 "Failed to run migrations: {migration_error}"
             ));
@@ -1677,4 +1730,25 @@ fn log_command_result(result: Result<()>, command: &str) -> Result<()> {
         error!(error = %e, command = command, "Command failed: {:#}", e);
     }
     result
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn build_database_url_appends_parameters() {
+        assert_eq!(
+            build_database_url("postgres://soar@localhost:6435/soar", "soar-web", None),
+            "postgres://soar@localhost:6435/soar?application_name=soar-web"
+        );
+        assert_eq!(
+            build_database_url(
+                "postgres://soar@localhost:6435/soar?sslmode=disable",
+                "soar-migrate",
+                Some(5432)
+            ),
+            "postgres://soar@localhost:6435/soar?sslmode=disable&application_name=soar-migrate&port=5432"
+        );
+    }
 }

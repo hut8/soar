@@ -455,6 +455,7 @@ jobs:
   deploy-staging:
     name: Deploy to Staging
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     needs: [test-sveltekit, test-e2e, test-rust, build-release, security-audit]
     if: github.ref == 'refs/heads/main' && github.event_name == 'push'
 
@@ -481,6 +482,8 @@ jobs:
           echo "${{ secrets.SSH_PRIVATE_KEY }}" > ~/.ssh/id_rsa
           chmod 600 ~/.ssh/id_rsa
           ssh-keyscan -H staging.glider.flights >> ~/.ssh/known_hosts
+          # Fail within about 2 minutes if the connection is lost, instead of hanging
+          printf 'Host *\n  ConnectTimeout 30\n  ServerAliveInterval 30\n  ServerAliveCountMax 4\n' > ~/.ssh/config
 
       - name: Prepare deployment package
         run: |
@@ -588,7 +591,9 @@ jobs:
 
           # Run deployment in background with nohup to survive SSH disconnection
           # soar-deploy creates log/status directories and redirects its own output
-          ssh soar@staging.glider.flights "nohup sudo /usr/local/bin/soar-deploy staging $DEPLOY_DIR &"
+          # All three streams must be redirected, or SSH stays connected until the deploy ends
+          LAUNCH_LOG="$DEPLOY_DIR/launch.log"
+          ssh soar@staging.glider.flights "nohup sudo /usr/local/bin/soar-deploy staging $DEPLOY_DIR > $LAUNCH_LOG 2>&1 < /dev/null &"
 
           # Give the background process a moment to start
           sleep 3
@@ -634,6 +639,8 @@ jobs:
           echo "Deployment timed out after ${MAX_WAIT} seconds"
           echo "Deployment may still be running on the server"
           echo "Check: ssh soar@staging.glider.flights 'cat $LOG_FILE'"
+          echo "Launch output:"
+          ssh soar@staging.glider.flights "cat $LAUNCH_LOG" || true
           exit 1
 
       - name: Cleanup SSH
@@ -644,6 +651,7 @@ jobs:
   deploy-production:
     name: Deploy to Production
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     needs: [test-sveltekit, test-e2e, test-rust, build-release, security-audit]
     if: github.event_name == 'release' && github.event.action == 'published'
 
@@ -670,6 +678,8 @@ jobs:
           echo "${{ secrets.SSH_PRIVATE_KEY }}" > ~/.ssh/id_rsa
           chmod 600 ~/.ssh/id_rsa
           ssh-keyscan -H glider.flights >> ~/.ssh/known_hosts
+          # Fail within about 2 minutes if the connection is lost, instead of hanging
+          printf 'Host *\n  ConnectTimeout 30\n  ServerAliveInterval 30\n  ServerAliveCountMax 4\n' > ~/.ssh/config
 
       - name: Prepare deployment package
         run: |
@@ -777,7 +787,9 @@ jobs:
 
           # Run deployment in background with nohup to survive SSH disconnection
           # soar-deploy creates log/status directories and redirects its own output
-          ssh soar@glider.flights "nohup sudo /usr/local/bin/soar-deploy production $DEPLOY_DIR &"
+          # All three streams must be redirected, or SSH stays connected until the deploy ends
+          LAUNCH_LOG="$DEPLOY_DIR/launch.log"
+          ssh soar@glider.flights "nohup sudo /usr/local/bin/soar-deploy production $DEPLOY_DIR > $LAUNCH_LOG 2>&1 < /dev/null &"
 
           # Give the background process a moment to start
           sleep 3
@@ -823,6 +835,8 @@ jobs:
           echo "Deployment timed out after ${MAX_WAIT} seconds"
           echo "Deployment may still be running on the server"
           echo "Check: ssh soar@glider.flights 'cat $LOG_FILE'"
+          echo "Launch output:"
+          ssh soar@glider.flights "cat $LAUNCH_LOG" || true
           exit 1
 
       - name: Cleanup SSH

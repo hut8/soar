@@ -16,6 +16,9 @@ EnvironmentFile=/etc/soar/env-%i
 
 # Migration-specific environment
 Environment="RUST_BACKTRACE=1"
+# Connect directly to PostgreSQL instead of through PgDog (DATABASE_URL). The migration
+# lock needs a single database session, which PgDog's transaction pooling can't guarantee.
+Environment="MIGRATION_DATABASE_PORT=5432"
 
 # Run the soar migrate command directly
 # For staging: /usr/local/bin/soar-staging migrate
