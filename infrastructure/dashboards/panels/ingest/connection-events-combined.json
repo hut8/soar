@@ -117,32 +117,10 @@
         "uid": "prometheus"
       },
       "editorMode": "code",
-      "expr": "sbs_connection_established_total{component=\"ingest\",environment=~\"$environment\"}",
-      "legendFormat": "SBS Established",
-      "range": true,
-      "refId": "C"
-    },
-    {
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
-      },
-      "editorMode": "code",
       "expr": "aprs_connection_failed_total{component=\"ingest\",environment=~\"$environment\"}",
       "legendFormat": "OGN Failed",
       "range": true,
-      "refId": "D"
-    },
-    {
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
-      },
-      "editorMode": "code",
-      "expr": "beast_connection_failed_total{component=\"ingest\",environment=~\"$environment\"}",
-      "legendFormat": "Beast Failed",
-      "range": true,
-      "refId": "E"
+      "refId": "C"
     },
     {
       "datasource": {
@@ -153,18 +131,7 @@
       "expr": "sbs_connection_failed_total{component=\"ingest\",environment=~\"$environment\"}",
       "legendFormat": "SBS Failed",
       "range": true,
-      "refId": "F"
-    },
-    {
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
-      },
-      "editorMode": "code",
-      "expr": "aprs_connection_ended_total{component=\"ingest\",environment=~\"$environment\"}",
-      "legendFormat": "OGN Ended",
-      "range": true,
-      "refId": "G"
+      "refId": "D"
     },
     {
       "datasource": {
@@ -175,7 +142,51 @@
       "expr": "beast_timeout_total{component=\"ingest\",environment=~\"$environment\"}",
       "legendFormat": "Beast Timeout",
       "range": true,
+      "refId": "E"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "editorMode": "code",
+      "expr": "aprs_connection_server_closed_total{component=\"ingest\",environment=~\"$environment\"}",
+      "legendFormat": "OGN Closed by Server",
+      "range": true,
+      "refId": "F"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "editorMode": "code",
+      "expr": "beast_connection_server_closed_total{component=\"ingest\",environment=~\"$environment\"}",
+      "legendFormat": "Beast Closed by Server",
+      "range": true,
+      "refId": "G"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "editorMode": "code",
+      "expr": "sbs_connection_server_closed_total{component=\"ingest\",environment=~\"$environment\"}",
+      "legendFormat": "SBS Closed by Server",
+      "range": true,
       "refId": "H"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "editorMode": "code",
+      "expr": "sbs_timeout_total{component=\"ingest\",environment=~\"$environment\"}",
+      "legendFormat": "SBS Timeout",
+      "range": true,
+      "refId": "I"
     }
   ],
   "title": "Connection Events",

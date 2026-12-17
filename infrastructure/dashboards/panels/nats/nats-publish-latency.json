@@ -12,7 +12,7 @@
         "axisBorderShow": false,
         "axisCenteredZero": false,
         "axisColorMode": "text",
-        "axisLabel": "Milliseconds",
+        "axisLabel": "Microseconds",
         "axisPlacement": "auto",
         "barAlignment": 0,
         "barWidthFactor": 0.6,
@@ -51,15 +51,15 @@
           },
           {
             "color": "yellow",
-            "value": 50
+            "value": 50000
           },
           {
             "color": "red",
-            "value": 100
+            "value": 100000
           }
         ]
       },
-      "unit": "ms"
+      "unit": "\u00b5s"
     },
     "overrides": []
   },
@@ -86,8 +86,8 @@
         "uid": "prometheus"
       },
       "editorMode": "code",
-      "expr": "aprs_nats_publish_duration_ms{component=\"ingest-ogn\",environment=\"$environment\",quantile=\"0.5\"}",
-      "legendFormat": "P50 - OGN (ingest-ogn)",
+      "expr": "nats_fix_publisher_publish_latency_us{component=\"run\",environment=\"$environment\",quantile=\"0.5\"}",
+      "legendFormat": "P50 - Fixes (soar run)",
       "range": true,
       "refId": "A"
     },
@@ -97,8 +97,8 @@
         "uid": "prometheus"
       },
       "editorMode": "code",
-      "expr": "aprs_nats_publish_duration_ms{component=\"ingest-ogn\",environment=\"$environment\",quantile=\"0.95\"}",
-      "legendFormat": "P95 - OGN (ingest-ogn)",
+      "expr": "nats_fix_publisher_publish_latency_us{component=\"run\",environment=\"$environment\",quantile=\"0.95\"}",
+      "legendFormat": "P95 - Fixes (soar run)",
       "range": true,
       "refId": "B"
     },
@@ -108,43 +108,10 @@
         "uid": "prometheus"
       },
       "editorMode": "code",
-      "expr": "aprs_nats_publish_duration_ms{component=\"ingest-ogn\",environment=\"$environment\",quantile=\"0.99\"}",
-      "legendFormat": "P99 - OGN (ingest-ogn)",
+      "expr": "nats_fix_publisher_publish_latency_us{component=\"run\",environment=\"$environment\",quantile=\"0.99\"}",
+      "legendFormat": "P99 - Fixes (soar run)",
       "range": true,
       "refId": "C"
-    },
-    {
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
-      },
-      "editorMode": "code",
-      "expr": "beast_nats_publish_duration_ms{component=\"ingest-adsb\",environment=\"$environment\",quantile=\"0.5\"}",
-      "legendFormat": "P50 - ADS-B (ingest-adsb)",
-      "range": true,
-      "refId": "D"
-    },
-    {
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
-      },
-      "editorMode": "code",
-      "expr": "beast_nats_publish_duration_ms{component=\"ingest-adsb\",environment=\"$environment\",quantile=\"0.95\"}",
-      "legendFormat": "P95 - ADS-B (ingest-adsb)",
-      "range": true,
-      "refId": "E"
-    },
-    {
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
-      },
-      "editorMode": "code",
-      "expr": "beast_nats_publish_duration_ms{component=\"ingest-adsb\",environment=\"$environment\",quantile=\"0.99\"}",
-      "legendFormat": "P99 - ADS-B (ingest-adsb)",
-      "range": true,
-      "refId": "F"
     }
   ],
   "title": "NATS Publish Latency",

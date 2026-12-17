@@ -20,9 +20,9 @@ SOAR uses **Grafana Alerting** (built into Grafana 8+) to monitor critical metri
 - **Severity**: Critical
 - **Condition**: Message ingestion rate drops below 1 message/minute
 - **Duration**: Alert if condition persists for 2 minutes
-- **Metric**: `rate(aprs_raw_message_processed_total[1m]) * 60`
+- **Metric**: `rate(aprs_raw_message_received_aprs_total[1m]) * 60`, or 0 if the ingest service has no such series
 - **Repeat Interval**: 12 hours
-- **Description**: Monitors the rate of APRS messages being processed. If the rate drops below 1 msg/min, it indicates the OGN ingest service may be disconnected or experiencing issues.
+- **Description**: Monitors the rate of APRS messages received from APRS-IS. If the rate drops below 1 msg/min, the ingest service may be down, disconnected, or not responding to metrics scrapes.
 
 ### OGN Ingest Service Disconnected
 - **Severity**: Critical
@@ -36,9 +36,9 @@ SOAR uses **Grafana Alerting** (built into Grafana 8+) to monitor critical metri
 - **Severity**: Warning
 - **Condition**: NATS publish error rate exceeds 0.1 errors/minute
 - **Duration**: Alert if condition persists for 3 minutes
-- **Metric**: `rate(aprs_nats_publish_error_total[5m]) * 60`
+- **Metric**: Sum of `rate(...[5m]) * 60` over `nats_fix_publisher_errors_total`, `nats_fix_publisher_timeout_total` and `nats_fix_publisher_queue_full_drops_total`
 - **Repeat Interval**: 24 hours
-- **Description**: Monitors errors when publishing messages to NATS. Indicates potential issues with NATS connectivity or queue depth.
+- **Description**: Monitors fixes that `soar-run` failed to publish to NATS (errors, timeouts and queue-full drops). Indicates potential issues with NATS connectivity or queue depth.
 
 ## Configuration Files
 
@@ -226,7 +226,7 @@ Example alert rule structure:
   execErrState: Alerting
   annotations:
     summary: Short summary of the alert
-    description: 'Detailed description with template: {{ $values.A.Value }}'
+    description: 'Current value: {{ if $values }}{{ $values.A.Value }}{{ else }}unavailable - alert query failed{{ end }}'
   labels:
     severity: critical  # or warning
     service: service-name
@@ -286,11 +286,23 @@ policies:
 
 4. **Test Contact Point**: Use Grafana UI to send test email (see "Testing Alerts" above)
 
+### Emails Show Raw `{{ ... }}` Template Text
+
+Grafana sends the unexpanded annotation when its template fails. With `execErrState: Alerting`, a failed query
+(e.g. Prometheus is down) fires the alert with an empty `$values`, so an unguarded `$values.C.Value` fails.
+
+1. **Guard the template**: Wrap `$values` references in `{{ if $values }}...{{ else }}unavailable{{ end }}`
+2. **Fix the underlying error**: The alert means the query failed, not that the threshold was crossed
+   ```bash
+   sudo systemctl status prometheus
+   sudo journalctl -u grafana-server | grep "Failed to evaluate rule"
+   ```
+
 ### Alert Not Triggering
 
 1. **Check Query**: Verify the metric exists in Prometheus
    ```bash
-   curl 'http://localhost:9090/api/v1/query?query=aprs_raw_message_processed_total'
+   curl 'http://localhost:9090/api/v1/query?query=aprs_raw_message_received_aprs_total'
    ```
 
 2. **Check Alert State**: View alert in Grafana UI under "Alerting" → "Alert rules"
@@ -332,10 +344,12 @@ sudo systemctl show grafana-server | grep GF_SMTP
 
 | Metric | Description | Alert Usage |
 |--------|-------------|-------------|
-| `aprs_raw_message_processed_total` | Counter of processed APRS messages | Message rate monitoring |
-| `aprs_nats_published_total` | Counter of messages published to NATS | NATS publishing health |
+| `aprs_raw_message_received_aprs_total` | Counter of APRS messages received from APRS-IS | Message rate monitoring |
+| `up{component="ingest"}` | Whether Prometheus can scrape the ingest service | Zero fallback for message rate |
 | `aprs_connection_connected` | Gauge (0 or 1) indicating connection status | Connection monitoring |
-| `aprs_nats_publish_error_total` | Counter of NATS publish errors | Error rate monitoring |
+| `nats_fix_publisher_errors_total` | Counter of NATS publish errors | Error rate monitoring |
+| `nats_fix_publisher_timeout_total` | Counter of NATS publish timeouts | Error rate monitoring |
+| `nats_fix_publisher_queue_full_drops_total` | Counter of fixes dropped because the publish queue was full | Error rate monitoring |
 
 ## Security Notes
 

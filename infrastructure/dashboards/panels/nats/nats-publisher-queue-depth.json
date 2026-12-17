@@ -57,17 +57,6 @@
       "legendFormat": "Fix Publisher Queue (soar run)",
       "range": true,
       "refId": "A"
-    },
-    {
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
-      },
-      "editorMode": "code",
-      "expr": "beast_nats_queue_depth{component=\"ingest-adsb\",environment=\"$environment\"}",
-      "legendFormat": "ADS-B Publisher Queue (ingest-adsb)",
-      "range": true,
-      "refId": "B"
     }
   ],
   "title": "NATS Publisher Queue Depth",

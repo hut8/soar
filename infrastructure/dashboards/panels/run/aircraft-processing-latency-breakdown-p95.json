@@ -176,17 +176,6 @@
       "legendFormat": "Fix DB Insert",
       "range": true,
       "refId": "J"
-    },
-    {
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
-      },
-      "editorMode": "code",
-      "expr": "aprs_aircraft_flight_update_last_fix_ms{quantile=\"0.95\",component=\"run\",environment=\"$environment\"}",
-      "legendFormat": "Flight Update Last Fix",
-      "range": true,
-      "refId": "K"
     }
   ],
   "title": "Aircraft Processing Latency Breakdown (P95)",
