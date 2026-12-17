@@ -56,11 +56,14 @@ pub struct JwtService {
 }
 
 impl JwtService {
-    pub fn new(secret: &str) -> Self {
-        Self {
-            encoding_key: EncodingKey::from_secret(secret.as_ref()),
-            decoding_key: DecodingKey::from_secret(secret.as_ref()),
-        }
+    /// Fails if `secret` is empty, since tokens signed with an empty key could be forged.
+    pub fn new(secret: &str) -> Result<Self> {
+        Ok(Self {
+            encoding_key: EncodingKey::from_secret(secret.as_ref())
+                .map_err(|e| anyhow::anyhow!("Invalid JWT secret: {}", e))?,
+            decoding_key: DecodingKey::from_secret(secret.as_ref())
+                .map_err(|e| anyhow::anyhow!("Invalid JWT secret: {}", e))?,
+        })
     }
 
     pub fn generate_token(&self, user: &User) -> Result<String> {
@@ -96,7 +99,10 @@ impl FromRequestParts<AppState> for AuthUser {
         let jwt_secret = std::env::var("JWT_SECRET").map_err(|_| AuthError::MissingJwtSecret)?;
 
         // Create JWT service and verify token
-        let jwt_service = JwtService::new(&jwt_secret);
+        let jwt_service = JwtService::new(&jwt_secret).map_err(|e| {
+            error!(error = %e, "JWT_SECRET is not usable");
+            AuthError::MissingJwtSecret
+        })?;
         let claims = jwt_service.verify_token(bearer.token()).map_err(|e| {
             warn!(error = %e, "JWT token verification failed");
             AuthError::InvalidToken
@@ -176,4 +182,33 @@ impl IntoResponse for AuthError {
 pub fn get_jwt_secret() -> Result<String> {
     std::env::var("JWT_SECRET")
         .map_err(|_| anyhow::anyhow!("JWT_SECRET environment variable not set"))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn jwt_service_rejects_empty_secret() {
+        assert!(JwtService::new("").is_err());
+    }
+
+    #[test]
+    fn jwt_only_verifies_with_the_signing_secret() {
+        let now = Utc::now();
+        let claims = Claims {
+            sub: Uuid::nil().to_string(),
+            email: None,
+            is_admin: false,
+            club_id: None,
+            exp: (now + Duration::hours(1)).timestamp(),
+            iat: now.timestamp(),
+        };
+        let service = JwtService::new("test-secret").unwrap();
+        let token = encode(&Header::default(), &claims, &service.encoding_key).unwrap();
+
+        assert_eq!(service.verify_token(&token).unwrap().sub, claims.sub);
+        let other = JwtService::new("other-secret").unwrap();
+        assert!(other.verify_token(&token).is_err());
+    }
 }

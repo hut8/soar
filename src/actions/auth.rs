@@ -163,27 +163,24 @@ pub async fn login_user(
             }
 
             // Generate JWT token
-            match get_jwt_secret() {
-                Ok(secret) => {
-                    let jwt_service = JwtService::new(&secret);
-                    match jwt_service.generate_token(&user) {
-                        Ok(token) => {
-                            let response = LoginResponse {
-                                token,
-                                user: UserView::from(user),
-                            };
-                            Json(response).into_response()
-                        }
-                        Err(e) => {
-                            error!(error = %e, "Failed to generate token");
-                            (
-                                StatusCode::INTERNAL_SERVER_ERROR,
-                                "Failed to generate authentication token",
-                            )
-                                .into_response()
-                        }
+            match get_jwt_secret().and_then(|secret| JwtService::new(&secret)) {
+                Ok(jwt_service) => match jwt_service.generate_token(&user) {
+                    Ok(token) => {
+                        let response = LoginResponse {
+                            token,
+                            user: UserView::from(user),
+                        };
+                        Json(response).into_response()
                     }
-                }
+                    Err(e) => {
+                        error!(error = %e, "Failed to generate token");
+                        (
+                            StatusCode::INTERNAL_SERVER_ERROR,
+                            "Failed to generate authentication token",
+                        )
+                            .into_response()
+                    }
+                },
                 Err(e) => {
                     error!(error = %e, "JWT secret not configured");
                     (
@@ -234,27 +231,24 @@ pub async fn verify_email(
                 };
 
                 // Generate JWT token for immediate login
-                match get_jwt_secret() {
-                    Ok(secret) => {
-                        let jwt_service = JwtService::new(&secret);
-                        match jwt_service.generate_token(&verified_user) {
-                            Ok(token) => {
-                                let response = LoginResponse {
-                                    token,
-                                    user: UserView::from(verified_user),
-                                };
-                                Json(response).into_response()
-                            }
-                            Err(e) => {
-                                error!(error = %e, "Failed to generate token");
-                                json_error(
-                                    StatusCode::INTERNAL_SERVER_ERROR,
-                                    "Failed to generate authentication token",
-                                )
-                                .into_response()
-                            }
+                match get_jwt_secret().and_then(|secret| JwtService::new(&secret)) {
+                    Ok(jwt_service) => match jwt_service.generate_token(&verified_user) {
+                        Ok(token) => {
+                            let response = LoginResponse {
+                                token,
+                                user: UserView::from(verified_user),
+                            };
+                            Json(response).into_response()
                         }
-                    }
+                        Err(e) => {
+                            error!(error = %e, "Failed to generate token");
+                            json_error(
+                                StatusCode::INTERNAL_SERVER_ERROR,
+                                "Failed to generate authentication token",
+                            )
+                            .into_response()
+                        }
+                    },
                     Err(e) => {
                         error!(error = %e, "JWT secret not configured");
                         json_error(
@@ -432,27 +426,24 @@ pub async fn complete_pilot_registration(
             };
 
             // Generate JWT token for immediate login
-            match get_jwt_secret() {
-                Ok(secret) => {
-                    let jwt_service = JwtService::new(&secret);
-                    match jwt_service.generate_token(&updated_user) {
-                        Ok(token) => {
-                            let response = LoginResponse {
-                                token,
-                                user: UserView::from(updated_user),
-                            };
-                            Json(response).into_response()
-                        }
-                        Err(e) => {
-                            error!(error = %e, "Failed to generate token");
-                            json_error(
-                                StatusCode::INTERNAL_SERVER_ERROR,
-                                "Failed to generate authentication token",
-                            )
-                            .into_response()
-                        }
+            match get_jwt_secret().and_then(|secret| JwtService::new(&secret)) {
+                Ok(jwt_service) => match jwt_service.generate_token(&updated_user) {
+                    Ok(token) => {
+                        let response = LoginResponse {
+                            token,
+                            user: UserView::from(updated_user),
+                        };
+                        Json(response).into_response()
                     }
-                }
+                    Err(e) => {
+                        error!(error = %e, "Failed to generate token");
+                        json_error(
+                            StatusCode::INTERNAL_SERVER_ERROR,
+                            "Failed to generate authentication token",
+                        )
+                        .into_response()
+                    }
+                },
                 Err(e) => {
                     error!(error = %e, "JWT secret not configured");
                     json_error(
