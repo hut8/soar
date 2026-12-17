@@ -598,7 +598,7 @@ impl AircraftRepository {
                          ELSE aircraft.aircraft_model END"
                     )),
                     aircraft::registration.eq(diesel::dsl::sql::<diesel::sql_types::Nullable<diesel::sql_types::Text>>(&registration_sql)),
-                    aircraft::country_code.eq(diesel::dsl::sql::<diesel::sql_types::Nullable<diesel::sql_types::Text>>("COALESCE(EXCLUDED.country_code, aircraft.country_code)")),
+                    aircraft::country_code.eq(diesel::dsl::sql::<diesel::sql_types::Nullable<diesel::sql_types::Bpchar>>("COALESCE(EXCLUDED.country_code, aircraft.country_code)")),
                 )}
             }
 
