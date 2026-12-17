@@ -12,6 +12,9 @@ on:
           - beta
           - build
 
+permissions:
+  contents: read
+
 jobs:
   ios:
     runs-on: macos-latest
