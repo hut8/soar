@@ -7,12 +7,12 @@
 		onSelect,
 		onClose,
 		watchedIds = new Set<string>()
-	} = $props<{
+	}: {
 		aircraft: ARAircraftPosition[];
 		onSelect: (aircraft: ARAircraftPosition) => void;
 		onClose: () => void;
 		watchedIds?: Set<string>;
-	}>();
+	} = $props();
 
 	// Sort by distance
 	const nearestAircraft = $derived([...aircraft].sort((a, b) => a.distance - b.distance));

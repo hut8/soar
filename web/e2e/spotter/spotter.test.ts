@@ -9,7 +9,7 @@ test.describe('Spotter Page', () => {
 		await page.waitForLoadState('networkidle');
 
 		// Location picker modal should be visible on first load
-		const modal = page.locator('[role="dialog"]');
+		const modal = page.getByRole('dialog', { name: 'Choose Location' });
 		await expect(modal).toBeVisible({ timeout: 10000 });
 
 		// Should have the title

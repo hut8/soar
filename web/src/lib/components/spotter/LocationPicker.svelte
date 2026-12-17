@@ -11,12 +11,12 @@
 		onClose,
 		initialLat = null,
 		initialLon = null
-	} = $props<{
+	}: {
 		onSelect: (lat: number, lon: number, label?: string) => void;
 		onClose: () => void;
 		initialLat?: number | null;
 		initialLon?: number | null;
-	}>();
+	} = $props();
 
 	let mapContainer: HTMLDivElement | undefined = $state();
 	let map: maplibregl.Map | null = $state(null);

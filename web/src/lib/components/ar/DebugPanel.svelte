@@ -1,12 +1,17 @@
 <script lang="ts">
 	import type { ARDeviceOrientation, ARUserPosition } from '$lib/ar/types';
 
-	let { position, orientation, aircraftCount, visibleCount } = $props<{
+	let {
+		position,
+		orientation,
+		aircraftCount,
+		visibleCount
+	}: {
 		position: ARUserPosition | null;
 		orientation: ARDeviceOrientation | null;
 		aircraftCount: number;
 		visibleCount: number;
-	}>();
+	} = $props();
 </script>
 
 <div class="debug-panel">

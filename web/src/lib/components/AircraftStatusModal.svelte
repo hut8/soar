@@ -50,10 +50,13 @@
 	dayjs.extend(relativeTime);
 
 	// Props
-	let { showModal = $bindable(), selectedAircraft = $bindable() } = $props<{
+	let {
+		showModal = $bindable(),
+		selectedAircraft = $bindable()
+	}: {
 		showModal: boolean;
 		selectedAircraft: Aircraft | null;
-	}>();
+	} = $props();
 
 	// Reactive variables
 	let aircraftRegistration: AircraftRegistration | null = $state(null);

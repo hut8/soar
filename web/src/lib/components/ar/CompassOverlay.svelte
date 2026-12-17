@@ -1,5 +1,5 @@
 <script lang="ts">
-	let { heading = 0 } = $props<{ heading: number }>();
+	let { heading = 0 }: { heading: number } = $props();
 
 	// Track display rotation for smooth transitions around 0/360 boundary
 	let displayRotation = $state(0);

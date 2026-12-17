@@ -13,14 +13,14 @@
 		rangeNm = 50,
 		viewHeading = 0,
 		onclick
-	} = $props<{
+	}: {
 		aircraft: ARAircraftPosition;
 		screenPosition: ARScreenPosition;
 		watched?: boolean;
 		rangeNm?: number;
 		viewHeading?: number;
 		onclick?: () => void;
-	}>();
+	} = $props();
 
 	// Format values for display
 	const registration = $derived(aircraft.registration || 'Unknown');

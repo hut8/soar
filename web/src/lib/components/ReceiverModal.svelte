@@ -10,10 +10,13 @@
 	import { formatRelative, formatDate as fmtDate } from '$lib/utils/dateFormatters';
 
 	// Props
-	let { showModal = $bindable(), selectedReceiver = $bindable() } = $props<{
+	let {
+		showModal = $bindable(),
+		selectedReceiver = $bindable()
+	}: {
 		showModal: boolean;
 		selectedReceiver: Receiver | null;
-	}>();
+	} = $props();
 
 	let statistics = $state<ReceiverStatisticsResponse | null>(null);
 	let aggregateStats = $state<ReceiverAggregateStatsResponse | null>(null);

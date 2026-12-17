@@ -19,13 +19,13 @@
 		dateRange,
 		receiverId,
 		altitudeFilter
-	} = $props<{
+	}: {
 		showModal: boolean;
 		hexProperties: CoverageHexProperties | null;
 		dateRange: { start: string; end: string };
 		receiverId?: string;
 		altitudeFilter?: { min: number; max: number };
-	}>();
+	} = $props();
 
 	let fixes = $state<FixWithAircraft[]>([]);
 	let total = $state(0);

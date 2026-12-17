@@ -9,12 +9,12 @@
 		onSettingsClick,
 		onListClick,
 		onLocationClick
-	} = $props<{
+	}: {
 		settings: ARSettings;
 		onSettingsClick?: () => void;
 		onListClick?: () => void;
 		onLocationClick?: () => void;
-	}>();
+	} = $props();
 
 	let showRangeModal = $state(false);
 </script>

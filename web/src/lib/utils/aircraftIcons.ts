@@ -13,14 +13,7 @@ import type { ExpressionSpecification } from 'maplibre-gl';
  * Icon shape names
  */
 export type IconShape =
-	| 'helicopter'
-	| 'glider'
-	| 'balloon'
-	| 'paraglider'
-	| 'cessna'
-	| 'jet'
-	| 'airliner'
-	| 'unknown';
+	'helicopter' | 'glider' | 'balloon' | 'paraglider' | 'cessna' | 'jet' | 'airliner' | 'unknown';
 
 /**
  * SVG icon definitions from tar1090
