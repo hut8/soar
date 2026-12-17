@@ -111,6 +111,7 @@ pub struct EmailVerificationConfirm {
 // New request types for unified user/pilot management
 
 #[derive(Debug, Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct CreatePilotRequest {
     pub first_name: String,
     pub last_name: String,
@@ -120,6 +121,17 @@ pub struct CreatePilotRequest {
     pub is_examiner: bool,
     pub club_id: Option<Uuid>,
     pub email: Option<String>, // Optional - for sending invitation
+}
+
+#[derive(Debug, Clone, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct UpdatePilotRequest {
+    pub first_name: Option<String>,
+    pub last_name: Option<String>,
+    pub is_licensed: Option<bool>,
+    pub is_instructor: Option<bool>,
+    pub is_tow_pilot: Option<bool>,
+    pub is_examiner: Option<bool>,
 }
 
 #[derive(Debug, Deserialize)]
@@ -208,5 +220,28 @@ impl User {
 impl From<User> for UserInfo {
     fn from(user: User) -> Self {
         user.to_user_info()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn create_pilot_request_accepts_web_ui_payload() {
+        let request: CreatePilotRequest = serde_json::from_value(serde_json::json!({
+            "firstName": "Amelia",
+            "lastName": "Earhart",
+            "isLicensed": true,
+            "isInstructor": false,
+            "isTowPilot": true,
+            "isExaminer": false,
+            "clubId": "550e8400-e29b-41d4-a716-446655440000",
+        }))
+        .unwrap();
+
+        assert_eq!(request.first_name, "Amelia");
+        assert!(request.is_tow_pilot);
+        assert!(request.club_id.is_some());
     }
 }
