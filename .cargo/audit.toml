@@ -4,46 +4,41 @@
 [advisories]
 # Ignore list for known false positives
 ignore = [
-    # RUSTSEC-2026-0001: rkyv 0.7.45 vulnerability in rust_decimal
+    # RUSTSEC-2023-0071: rsa Marvin Attack timing sidechannel
     #
-    # FALSE POSITIVE - Vulnerable code is NOT compiled into our binary
+    # NOT REACHABLE - We never perform RSA operations
     #
-    # Background:
-    #   - rust_decimal 1.39.0 declares rkyv 0.7.45 as an OPTIONAL dependency
-    #   - The 'rkyv' feature must be explicitly enabled to use it
-    #   - None of our dependencies enable this feature
+    # Background (verified 2026-12-17):
+    #   - rsa is pulled in by jsonwebtoken (via rust_crypto) and web-push (via jwt-simple)
+    #   - src/auth.rs only signs and verifies HS256 (HMAC) tokens
+    #   - web-push only signs VAPID tokens with ES256 (ECDSA)
+    #   - No fixed version of rsa is available
     #
-    # Verification (2026-01-05):
-    #   1. cargo metadata: rkyv feature is NOT in activated features list for rust_decimal
-    #   2. cargo tree -i rkyv@0.7.45: Shows "nothing to print" (not in dep graph)
-    #   3. cargo tree --duplicates: rkyv is not listed (only one version used: none)
-    #   4. nm target/debug/soar | grep rkyv: No rkyv symbols in compiled binary
-    #   5. strings target/debug/soar | grep rkyv: No rkyv strings in binary
-    #
-    # Dependencies using rust_decimal:
-    #   - soar: features = ["std", "serde", "borsh"] (no rkyv)
-    #   - ogn-parser: default-features = false, features = ["std", "serde"] (no rkyv)
-    #   - google_maps: default features = ["serde", "std"] (no rkyv)
-    #
-    # Conclusion: The vulnerable rkyv 0.7.45 code is in Cargo.lock but never compiled.
-    #             This is a cargo audit false positive due to feature resolution.
-    "RUSTSEC-2026-0001",
-
-    # RUSTSEC-2023-0071: rsa 0.9.9 Marvin Attack timing sidechannel
-    #
-    # ACCEPTED RISK - Used for JWT signature verification only
-    #
-    # Background:
-    #   - rsa crate has a timing sidechannel in RSA decryption (Marvin attack)
-    #   - We use rsa via jsonwebtoken for JWT signature VERIFICATION only, not decryption
-    #   - The vulnerability affects RSA decryption operations, not signature verification
-    #   - No fixed version available as of 2026-01-05
-    #
-    # Mitigation:
-    #   - We do not use RSA for decryption/encryption operations
-    #   - Only used for JWT signature verification (public key operations)
-    #   - The timing attack requires access to private key operations
-    #
-    # TODO: Monitor for fixed version of rsa crate and upgrade when available
+    # TODO: Remove when a fixed version of rsa is available
     "RUSTSEC-2023-0071",
+
+    # RUSTSEC-2026-0387: crypto-bigint 0.5 timing variability
+    #
+    # ACCEPTED RISK - No fixed version is reachable from our dependencies
+    #
+    # Background (verified 2026-12-17):
+    #   - Only used by web-push 0.11.0 (the latest release) -> jwt-simple 0.12 -> p256 0.13
+    #   - web-push uses it to sign VAPID tokens when sending push notifications
+    #   - An attacker would need precise timing of server-side signing; the key at risk is
+    #     the VAPID key, which only identifies us to push services
+    #
+    # TODO: Remove when web-push moves to jwt-simple >= 0.15
+    "RUSTSEC-2026-0387",
+
+    # RUSTSEC-2026-0258: h2 0.3 unbounded empty DATA frames (low severity)
+    #
+    # ACCEPTED RISK - No fix exists for the h2 0.3 series
+    #
+    # Background (verified 2026-12-17):
+    #   - Only used by async-stripe 0.41 -> hyper 0.14, as a client talking to api.stripe.com
+    #   - Exploiting it would require Stripe's own servers to be malicious
+    #   - Everything else, including our web server, uses a patched h2 0.4
+    #
+    # TODO: Remove when async-stripe 1.0 (hyper 1.x) is stable and we migrate to it
+    "RUSTSEC-2026-0258",
 ]

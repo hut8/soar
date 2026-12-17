@@ -395,7 +395,7 @@ async fn pull_faa_nasr_airspaces(
         let mut archive = zip::ZipArchive::new(fs::File::open(&nasr_zip_path)?)?;
         for i in 0..archive.len() {
             let mut file = archive.by_index(i)?;
-            let filename = file.name().to_string();
+            let filename = file.name()?.to_string();
             // Only extract the Class_Airspace files we need
             if filename.starts_with("Class_Airspace.") {
                 let output_path = format!("{}/{}", nasr_extract_dir, filename);
