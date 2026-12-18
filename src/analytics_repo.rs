@@ -406,14 +406,15 @@ impl AnalyticsRepository {
             struct Row {
                 #[diesel(sql_type = Integer)]
                 flights_today: i32,
-                #[diesel(sql_type = Integer)]
-                flights_7d: i32,
-                #[diesel(sql_type = Integer)]
-                flights_30d: i32,
-                #[diesel(sql_type = Integer)]
-                active_devices_7d: i32,
-                #[diesel(sql_type = Integer)]
-                outlier_devices_count: i32,
+                // SUM(int4) and COUNT(*) both return bigint in Postgres
+                #[diesel(sql_type = BigInt)]
+                flights_7d: i64,
+                #[diesel(sql_type = BigInt)]
+                flights_30d: i64,
+                #[diesel(sql_type = BigInt)]
+                active_devices_7d: i64,
+                #[diesel(sql_type = BigInt)]
+                outlier_devices_count: i64,
             }
 
             let result = diesel::sql_query(
@@ -429,10 +430,10 @@ impl AnalyticsRepository {
 
             Ok(AnalyticsSummary {
                 flights_today: result.flights_today,
-                flights_7d: result.flights_7d,
-                flights_30d: result.flights_30d,
-                active_devices_7d: result.active_devices_7d,
-                outlier_devices_count: result.outlier_devices_count,
+                flights_7d: i32::try_from(result.flights_7d)?,
+                flights_30d: i32::try_from(result.flights_30d)?,
+                active_devices_7d: i32::try_from(result.active_devices_7d)?,
+                outlier_devices_count: i32::try_from(result.outlier_devices_count)?,
             })
         })
         .await?
