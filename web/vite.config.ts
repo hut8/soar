@@ -7,8 +7,29 @@ import { defineConfig } from 'vite';
 import { viteStaticCopy } from 'vite-plugin-static-copy';
 import externalGlobals from 'rollup-plugin-external-globals';
 import { sentryVitePlugin } from '@sentry/vite-plugin';
+import { existsSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+// @sentry/sveltekit defaults to browser tracing built on `$app/stores`, which SvelteKit 3 removed:
+// it throws as soon as Sentry starts. Its own sentrySvelteKit() plugin swaps in the `$app/state`
+// variant, but we use the generic Sentry plugin, so make the same swap here.
+const sentryBrowserTracing = join(
+	dirname(fileURLToPath(import.meta.resolve('@sentry/sveltekit'))),
+	'client/svelte5BrowserTracing.js'
+);
+if (!existsSync(sentryBrowserTracing)) {
+	throw new Error(
+		`Sentry's SvelteKit 3 browser tracing moved; update vite.config.ts (${sentryBrowserTracing})`
+	);
+}
 
 export default defineConfig({
+	resolve: {
+		alias: [
+			{ find: /^@sentry\/sveltekit\/browser-tracing-variant$/, replacement: sentryBrowserTracing }
+		]
+	},
 	plugins: [
 		tailwindcss(),
 		sveltekit({
