@@ -621,6 +621,12 @@ mod tests {
 
 **CRITICAL**: The `main` branch is protected and does not allow direct commits.
 
+The "Main" repository ruleset requires a PR (merge commits only), and these checks must pass before a PR can merge:
+- CI: `Test Rust Project`, `Test SvelteKit Project`, `E2E Tests (Playwright)`, `Build Release Binary (Native Static musl)`
+- CodeQL: `Analyze (actions)`, `Analyze (java-kotlin)`, `Analyze (javascript-typescript)`, `Analyze (python)`, `Analyze (rust)`
+
+Because every required check gates the merge, auto-merge (`gh pr merge --auto --merge`) is safe to use. If you rename a CI or CodeQL job, or add or remove a CodeQL language, update the ruleset too: a required check that never reports blocks every PR.
+
 ### Always Use Feature Branches
 - **NEVER commit directly to main** - Always create a feature/topic branch first
 - Use descriptive branch names:
