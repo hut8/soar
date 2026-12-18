@@ -2,6 +2,7 @@ use anyhow::Result;
 use bigdecimal::BigDecimal;
 use diesel::prelude::*;
 use diesel::upsert::excluded;
+use std::collections::HashMap;
 use tracing::info;
 
 use crate::airports::{Airport, AirportModel, NewAirportModel};
@@ -91,81 +92,90 @@ impl AirportsRepository {
         Self { pool }
     }
 
-    /// Upsert airports into the database
-    /// This will insert new airports or update existing ones based on the primary key (id)
-    /// Processes airports in batches to avoid PostgreSQL's parameter limit
+    /// Upsert airports into the database, keyed on the OurAirports id.
+    ///
+    /// OurAirports renames airports and hands a removed airport's ident to a new
+    /// one, so an ident can move between ids from one import to the next. Before
+    /// upserting, any existing row whose ident now belongs to a different id gets
+    /// a placeholder ident (`~<id>`): rows still in the file get their real ident
+    /// from the upsert, and rows OurAirports removed keep the placeholder, so
+    /// flights and clubs that reference them are left alone.
+    ///
+    /// Everything runs in one transaction, so a failed import changes nothing.
     pub async fn upsert_airports<I>(&self, airports_list: I) -> Result<usize>
     where
         I: IntoIterator<Item = Airport>,
     {
         use crate::schema::airports::dsl::*;
 
-        let airports_vec: Vec<Airport> = airports_list.into_iter().collect();
         let new_airports: Vec<NewAirportModel> =
-            airports_vec.into_iter().map(|a| a.into()).collect();
+            airports_list.into_iter().map(|a| a.into()).collect();
+        let pool = self.pool.clone();
 
-        // Process in batches of 1000 to avoid PostgreSQL parameter limits
-        const BATCH_SIZE: usize = 1000;
-        let total_airports = new_airports.len();
-        let mut total_upserted = 0;
+        tokio::task::spawn_blocking(move || {
+            let mut conn = pool.get()?;
+            conn.transaction(|conn| {
+                let released = release_reassigned_idents(conn, &new_airports)?;
+                if released > 0 {
+                    info!(
+                        "Released {} airport idents that OurAirports reassigned",
+                        released
+                    );
+                }
 
-        for (batch_num, batch) in new_airports.chunks(BATCH_SIZE).enumerate() {
-            let pool = self.pool.clone();
-            let batch_vec = batch.to_vec();
+                // Process in batches of 1000 to avoid PostgreSQL parameter limits
+                const BATCH_SIZE: usize = 1000;
+                let total_airports = new_airports.len();
+                let mut total_upserted = 0;
 
-            let batch_result = tokio::task::spawn_blocking(move || {
-                let mut conn = pool.get()?;
+                for (batch_num, batch) in new_airports.chunks(BATCH_SIZE).enumerate() {
+                    let batch_result = diesel::insert_into(airports)
+                        .values(batch)
+                        .on_conflict(id)
+                        .do_update()
+                        .set((
+                            ident.eq(excluded(ident)),
+                            type_.eq(excluded(type_)),
+                            name.eq(excluded(name)),
+                            latitude_deg.eq(excluded(latitude_deg)),
+                            longitude_deg.eq(excluded(longitude_deg)),
+                            elevation_ft.eq(excluded(elevation_ft)),
+                            continent.eq(excluded(continent)),
+                            iso_country.eq(excluded(iso_country)),
+                            iso_region.eq(excluded(iso_region)),
+                            municipality.eq(excluded(municipality)),
+                            scheduled_service.eq(excluded(scheduled_service)),
+                            icao_code.eq(excluded(icao_code)),
+                            iata_code.eq(excluded(iata_code)),
+                            gps_code.eq(excluded(gps_code)),
+                            local_code.eq(excluded(local_code)),
+                            home_link.eq(excluded(home_link)),
+                            wikipedia_link.eq(excluded(wikipedia_link)),
+                            keywords.eq(excluded(keywords)),
+                            updated_at.eq(diesel::dsl::now),
+                        ))
+                        .execute(conn)?;
 
-                // Use Diesel's on_conflict for upserts
-                // Conflict on ident (unique constraint) rather than id (primary key)
-                let upserted_count = diesel::insert_into(airports)
-                    .values(&batch_vec)
-                    .on_conflict(ident)
-                    .do_update()
-                    .set((
-                        id.eq(excluded(id)),
-                        type_.eq(excluded(type_)),
-                        name.eq(excluded(name)),
-                        latitude_deg.eq(excluded(latitude_deg)),
-                        longitude_deg.eq(excluded(longitude_deg)),
-                        elevation_ft.eq(excluded(elevation_ft)),
-                        continent.eq(excluded(continent)),
-                        iso_country.eq(excluded(iso_country)),
-                        iso_region.eq(excluded(iso_region)),
-                        municipality.eq(excluded(municipality)),
-                        scheduled_service.eq(excluded(scheduled_service)),
-                        icao_code.eq(excluded(icao_code)),
-                        iata_code.eq(excluded(iata_code)),
-                        gps_code.eq(excluded(gps_code)),
-                        local_code.eq(excluded(local_code)),
-                        home_link.eq(excluded(home_link)),
-                        wikipedia_link.eq(excluded(wikipedia_link)),
-                        keywords.eq(excluded(keywords)),
-                        updated_at.eq(diesel::dsl::now),
-                    ))
-                    .execute(&mut conn)?;
+                    total_upserted += batch_result;
 
-                Ok::<usize, anyhow::Error>(upserted_count)
+                    // Log progress for large batches
+                    if total_airports > BATCH_SIZE {
+                        info!(
+                            "Processed batch {} of {}: {} airports ({}/{} total)",
+                            batch_num + 1,
+                            total_airports.div_ceil(BATCH_SIZE),
+                            batch_result,
+                            total_upserted,
+                            total_airports
+                        );
+                    }
+                }
+
+                info!("Successfully upserted {} airports in total", total_upserted);
+                Ok(total_upserted)
             })
-            .await??;
-
-            total_upserted += batch_result;
-
-            // Log progress for large batches
-            if total_airports > BATCH_SIZE {
-                info!(
-                    "Processed batch {} of {}: {} airports ({}/{} total)",
-                    batch_num + 1,
-                    total_airports.div_ceil(BATCH_SIZE),
-                    batch_result,
-                    total_upserted,
-                    total_airports
-                );
-            }
-        }
-
-        info!("Successfully upserted {} airports in total", total_upserted);
-        Ok(total_upserted)
+        })
+        .await?
     }
 
     /// Get the total count of airports in the database
@@ -584,6 +594,37 @@ impl AirportsRepository {
 
         Ok(result)
     }
+}
+
+/// Give a placeholder ident to every existing airport whose ident the incoming
+/// data assigns to a different id, so the upsert can move the ident without
+/// violating `airports_ident_key`. Returns how many rows were changed.
+fn release_reassigned_idents(
+    conn: &mut PgConnection,
+    incoming: &[NewAirportModel],
+) -> Result<usize> {
+    use crate::schema::airports::dsl::*;
+
+    let owner_by_ident: HashMap<&str, i32> =
+        incoming.iter().map(|a| (a.ident.as_str(), a.id)).collect();
+    let incoming_idents: Vec<&str> = owner_by_ident.keys().copied().collect();
+
+    let existing: Vec<(i32, String)> = airports
+        .filter(ident.eq_any(&incoming_idents))
+        .select((id, ident))
+        .load(conn)?;
+
+    let mut released = 0;
+    for (existing_id, existing_ident) in existing {
+        if owner_by_ident.get(existing_ident.as_str()) == Some(&existing_id) {
+            continue;
+        }
+        diesel::update(airports.find(existing_id))
+            .set(ident.eq(format!("~{existing_id}")))
+            .execute(conn)?;
+        released += 1;
+    }
+    Ok(released)
 }
 
 #[cfg(test)]
