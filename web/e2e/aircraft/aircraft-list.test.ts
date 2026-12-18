@@ -207,28 +207,34 @@ test.describe('Aircraft List', () => {
 	test('should navigate to aircraft detail when clicking a aircraft card', async ({
 		authenticatedPage
 	}) => {
+		// The backend looks photos up on airport-data.com, which can return
+		// different photos (or none) from run to run. Stub them out so the
+		// screenshot only covers our page.
+		await authenticatedPage.route('**/data/aircraft/*/images', (route) =>
+			route.fulfill({ json: { data: { images: [] } } })
+		);
+
 		await goToAircraft(authenticatedPage);
 
-		// Search for aircraft
+		// Search for aircraft (the seeded test aircraft is always present)
 		await searchAircraftByRegistration(authenticatedPage, testAircraft.validRegistration);
+		await expect(authenticatedPage.getByText(/search results/i)).toBeVisible();
 
-		// Check if results were found
-		const hasResults = await authenticatedPage.getByText(/search results/i).isVisible();
+		// Click on the first aircraft card
+		const firstCard = authenticatedPage.locator('a[href^="/aircraft/"]').first();
+		await firstCard.click();
 
-		if (hasResults) {
-			// Click on the first aircraft card
-			const firstCard = authenticatedPage.locator('a[href^="/aircraft/"]').first();
-			await firstCard.click();
+		// Should navigate to aircraft detail page
+		await expect(authenticatedPage).toHaveURL(/\/aircraft\/[^/]+/);
 
-			// Should navigate to aircraft detail page
-			await expect(authenticatedPage).toHaveURL(/\/aircraft\/[^/]+/);
+		// Wait for page to load
+		await expect(
+			authenticatedPage.getByRole('heading', { name: testAircraft.validRegistration, level: 1 })
+		).toBeVisible();
+		await authenticatedPage.waitForLoadState('networkidle');
 
-			// Wait for page to load
-			await authenticatedPage.waitForLoadState('networkidle');
-
-			// Take screenshot of aircraft detail page
-			await expect(authenticatedPage).toHaveScreenshot('aircraft-detail-from-list.png');
-		}
+		// Take screenshot of aircraft detail page
+		await expect(authenticatedPage).toHaveScreenshot('aircraft-detail-from-list.png');
 	});
 
 	test('should show pagination when results exceed page size', async ({ authenticatedPage }) => {
