@@ -8,7 +8,7 @@ use serde::{Deserialize, Serialize};
 use std::{borrow::Cow, collections::HashMap, fs::File, io::Write};
 use tracing::{debug, info};
 
-static WIKI_URL: &str = "http://wiki.glidernet.org/ajax-module-connector.php";
+static WIKI_URL: &str = "https://wiki.glidernet.org/ajax-module-connector.php";
 
 /// Matches '++ <text> [[<tag>' headings (country sections)
 static HEADING_RE: Lazy<Regex> =

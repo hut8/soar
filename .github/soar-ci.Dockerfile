@@ -47,19 +47,20 @@ RUN curl -fsSL https://deb.nodesource.com/setup_24.x | bash - && \
 ENV PLAYWRIGHT_VERSION=1.66.0
 RUN npx playwright@${PLAYWRIGHT_VERSION} install --with-deps chromium
 
-# Rust toolchain (stable with clippy, rustfmt, musl target)
+# Rust toolchain (clippy, rustfmt, musl target).
+# Keep the version in sync with rust-toolchain.toml so CI jobs do not download another one.
 ENV RUSTUP_HOME=/usr/local/rustup
 ENV CARGO_HOME=/usr/local/cargo
 ENV PATH="/usr/local/cargo/bin:${PATH}"
 
 RUN curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y \
-    --default-toolchain stable \
+    --default-toolchain 1.100.1 \
     --component clippy,rustfmt \
     --target x86_64-unknown-linux-musl
 
 # Cargo tools
 RUN cargo install diesel_cli --no-default-features --features postgres --version 2.2.0 && \
-    cargo install cargo-nextest --version 0.9.68 --locked && \
+    cargo install cargo-nextest --version 0.9.154 --locked && \
     cargo install diesel-guard --version 0.5.0 && \
     cargo install cargo-audit && \
     cargo install cargo-outdated && \
