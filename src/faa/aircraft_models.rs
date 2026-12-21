@@ -273,11 +273,11 @@ impl FromStr for WeightClass {
         let code = trimmed.strip_prefix("CLASS ").unwrap_or(trimmed);
 
         match code {
-            // FAA codes
-            "1" => Ok(WeightClass::UpTo12499),
-            "2" => Ok(WeightClass::From12500To19999),
-            "3" => Ok(WeightClass::From20000AndOver),
-            "4" => Ok(WeightClass::UavUpTo55),
+            // FAA codes (some ACFTREF rows zero-pad them, e.g. "01" instead of "CLASS 1")
+            "1" | "01" => Ok(WeightClass::UpTo12499),
+            "2" | "02" => Ok(WeightClass::From12500To19999),
+            "3" | "03" => Ok(WeightClass::From20000AndOver),
+            "4" | "04" => Ok(WeightClass::UavUpTo55),
             // Human-readable labels (for database round-tripping)
             "Up to 12,499 lbs" => Ok(WeightClass::UpTo12499),
             "12,500 to 19,999 lbs" => Ok(WeightClass::From12500To19999),
@@ -587,6 +587,14 @@ mod tests {
             WeightClass::From20000AndOver
         );
         assert_eq!(WeightClass::from_str("4").unwrap(), WeightClass::UavUpTo55);
+
+        // Test parsing zero-padded FAA codes (seen in ACFTREF.txt, Dec 2026)
+        assert_eq!(WeightClass::from_str("01").unwrap(), WeightClass::UpTo12499);
+        assert_eq!(
+            WeightClass::from_str("01     ").unwrap(),
+            WeightClass::UpTo12499
+        );
+        assert_eq!(WeightClass::from_str("04").unwrap(), WeightClass::UavUpTo55);
 
         // Test parsing FAA codes with "CLASS " prefix
         assert_eq!(
