@@ -211,11 +211,12 @@ OTEL_TRACES_SAMPLER_ARG=0.10  # 10% sampling
 - 10% sampling @ 100 req/min: ~2GB/day
 - 100% sampling @ 10 req/min: ~500MB/day
 
-Configure in `tempo.yaml`:
+Configure in `tempo-config.yml` (Tempo 3 removed the `compactor` block; retention is now an override):
 ```yaml
-compactor:
-  compaction:
-    block_retention: 168h  # 7 days
+overrides:
+  defaults:
+    compaction:
+      block_retention: 168h  # 7 days
 ```
 
 ## Trace Context Propagation
@@ -361,11 +362,12 @@ export OTEL_TRACES_SAMPLER_ARG=0.10
 ```
 
 **Solution 2: Reduce retention period**
-Edit `infrastructure/tempo.yaml`:
+Edit `infrastructure/tempo-config.yml`:
 ```yaml
-compactor:
-  compaction:
-    block_retention: 72h  # 3 days instead of 7
+overrides:
+  defaults:
+    compaction:
+      block_retention: 72h  # 3 days instead of 7
 ```
 
 **Solution 3: Configure S3 storage with lifecycle policies**
