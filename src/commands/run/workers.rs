@@ -13,6 +13,7 @@ use tracing::info;
 /// Spawn OGN intake queue workers for parallel processing of OGN/APRS messages.
 /// Each worker parses, archives, and processes messages inline — no intermediate queues.
 /// Modeled after Beast intake workers for consistent architecture.
+#[allow(clippy::too_many_arguments)]
 pub(crate) fn spawn_ogn_intake_workers(
     ogn_intake_rx: flume::Receiver<(DateTime<chrono::Utc>, String)>,
     generic_processor: &OgnGenericProcessor,
