@@ -22,7 +22,6 @@ pub(crate) fn spawn_metrics_reporter(
             tokio::time::interval(std::time::Duration::from_secs(METRICS_INTERVAL_SECS));
         interval.tick().await; // First tick completes immediately
 
-        let mut prev_lag_secs: Option<f64> = None;
         let mut ticks_since_stats: u64 = 0;
         let mut last_stats_time = std::time::Instant::now();
 
@@ -45,27 +44,6 @@ pub(crate) fn spawn_metrics_reporter(
             metrics::gauge!("aprs.db_pool.active_connections").set(active_connections as f64);
             metrics::gauge!("aprs.db_pool.idle_connections")
                 .set(pool_state.idle_connections as f64);
-
-            // Compute processing rate ratio and catchup ETA from lag derivative.
-            let lag_secs = router_lag_ms.load(Ordering::Relaxed) as f64 / 1000.0;
-            if let Some(prev) = prev_lag_secs {
-                let dt = METRICS_INTERVAL_SECS as f64;
-                let dl_dt = (lag_secs - prev) / dt; // negative when catching up
-
-                // R = 1 - dL/dt: if lag decreases by 1s per second, R = 2
-                let rate_ratio = 1.0 - dl_dt;
-                metrics::gauge!("socket.router.processing_rate_ratio").set(rate_ratio);
-
-                if rate_ratio > 1.0 && lag_secs > 1.0 {
-                    let eta_secs = lag_secs / (rate_ratio - 1.0);
-                    metrics::gauge!("socket.router.catchup_eta_seconds").set(eta_secs);
-                } else if lag_secs <= 1.0 {
-                    metrics::gauge!("socket.router.catchup_eta_seconds").set(0.0);
-                } else {
-                    metrics::gauge!("socket.router.catchup_eta_seconds").set(-1.0);
-                }
-            }
-            prev_lag_secs = Some(lag_secs);
 
             // Log periodic stats every 30 seconds
             let stats_ticks = STATS_INTERVAL_SECS / METRICS_INTERVAL_SECS;

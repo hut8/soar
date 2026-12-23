@@ -3,7 +3,7 @@
     "type": "prometheus",
     "uid": "prometheus"
   },
-  "description": "Estimated time until processing catches up to real-time, based on EWMA-smoothed processing rate. Formula: ETA = lag / (rate_ratio - 1). Shows -1 when falling behind (will never catch up). Shows 0 when already caught up.",
+  "description": "Estimated time until run catches up to real time: lag / -(rate of change of lag), using Prometheus deriv() over a 15m window so brief stalls (e.g. Postgres checkpoints) don't swing the estimate. Shows \"Not catching up\" when lag over 60s isn't shrinking, and 0 when lag is under 60s.",
   "fieldConfig": {
     "defaults": {
       "color": {
@@ -48,7 +48,7 @@
             "from": -1,
             "result": {
               "color": "red",
-              "text": "Never"
+              "text": "Not catching up"
             },
             "to": -0.5
           },
@@ -91,7 +91,7 @@
         "uid": "prometheus"
       },
       "editorMode": "code",
-      "expr": "socket_router_catchup_eta_seconds{component=\"run\",environment=\"$environment\"} >= 0",
+      "expr": "((socket_router_lag_seconds{component=\"run\",environment=\"$environment\"} / -deriv(socket_router_lag_seconds{component=\"run\",environment=\"$environment\"}[15m])) and (deriv(socket_router_lag_seconds{component=\"run\",environment=\"$environment\"}[15m]) < 0) and (socket_router_lag_seconds{component=\"run\",environment=\"$environment\"} > 60)) or (((socket_router_lag_seconds{component=\"run\",environment=\"$environment\"} > 60) * 0) - 1) or (socket_router_lag_seconds{component=\"run\",environment=\"$environment\"} * 0)",
       "legendFormat": "Catchup ETA",
       "range": true,
       "refId": "A"
