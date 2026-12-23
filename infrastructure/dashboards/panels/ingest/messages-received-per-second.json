@@ -3,6 +3,7 @@
     "type": "prometheus",
     "uid": "prometheus"
   },
+  "description": "Messages per second each ingest client reads from its upstream feed (APRS-IS lines, Beast frames, SBS lines), averaged over ~10s windows. This is what ingest receives, not what it forwards to run.",
   "fieldConfig": {
     "defaults": {
       "color": {
