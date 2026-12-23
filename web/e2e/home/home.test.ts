@@ -1,4 +1,12 @@
+import type { Page } from '@playwright/test';
 import { test, expect } from '../fixtures/worker-database.fixture';
+
+// The home page background is an autoplaying video, so every capture would
+// catch a different frame (or a blank box before it starts). Remove it so the
+// screenshots are deterministic.
+async function removeBackgroundVideo(page: Page) {
+	await page.locator('video').evaluateAll((videos) => videos.forEach((v) => v.remove()));
+}
 
 test.describe('Home Page', () => {
 	test('should display home page with correct elements', async ({ page }) => {
@@ -11,9 +19,8 @@ test.describe('Home Page', () => {
 		await page.waitForLoadState('networkidle');
 
 		// Take screenshot for visual regression testing
-		await expect(page).toHaveScreenshot('home-page.png', {
-			maxDiffPixelRatio: 0.4 // Higher threshold for dynamic content
-		});
+		await removeBackgroundVideo(page);
+		await expect(page).toHaveScreenshot('home-page.png');
 	});
 
 	test('should have working navigation links', async ({ page }) => {
@@ -36,8 +43,7 @@ test.describe('Home Page', () => {
 		await page.waitForLoadState('networkidle');
 
 		// Take screenshot for mobile view
-		await expect(page).toHaveScreenshot('home-page-mobile.png', {
-			maxDiffPixelRatio: 0.4
-		});
+		await removeBackgroundVideo(page);
+		await expect(page).toHaveScreenshot('home-page-mobile.png');
 	});
 });
