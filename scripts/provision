@@ -340,8 +340,24 @@ else
 fi
 
 # Install Prometheus
+# The apt package provides the systemd unit, user and /etc/default/prometheus, but
+# Ubuntu 22.04's version (2.31) is too old for scrape_config_files. Install the
+# upstream release to /usr/local/bin; the systemd override (installed below) runs it.
 echo -e "${BLUE}Installing Prometheus...${NC}"
 sudo apt-get install -y prometheus
+PROMETHEUS_VERSION="3.17.0"
+if ! /usr/local/bin/prometheus --version 2>/dev/null | grep -q "version ${PROMETHEUS_VERSION} "; then
+    echo -e "${BLUE}Installing upstream Prometheus ${PROMETHEUS_VERSION}...${NC}"
+    PROM_TMP=$(mktemp -d)
+    PROM_TARBALL="prometheus-${PROMETHEUS_VERSION}.linux-amd64.tar.gz"
+    PROM_URL="https://github.com/prometheus/prometheus/releases/download/v${PROMETHEUS_VERSION}"
+    wget -q -P "$PROM_TMP" "${PROM_URL}/${PROM_TARBALL}" "${PROM_URL}/sha256sums.txt" || { echo -e "${RED}Failed to download Prometheus${NC}"; exit 1; }
+    (cd "$PROM_TMP" && grep " ${PROM_TARBALL}\$" sha256sums.txt | sha256sum -c -) || { echo -e "${RED}Prometheus checksum mismatch${NC}"; exit 1; }
+    tar -xzf "${PROM_TMP}/${PROM_TARBALL}" -C "$PROM_TMP"
+    sudo install -m 755 "${PROM_TMP}/prometheus-${PROMETHEUS_VERSION}.linux-amd64/prometheus" /usr/local/bin/prometheus
+    sudo install -m 755 "${PROM_TMP}/prometheus-${PROMETHEUS_VERSION}.linux-amd64/promtool" /usr/local/bin/promtool
+    rm -rf "$PROM_TMP"
+fi
 echo -e "${GREEN}Prometheus installed successfully${NC}"
 
 # Install Prometheus Node Exporter
@@ -461,7 +477,7 @@ sudo mkdir -p /etc/prometheus/jobs
 sudo cp infrastructure/prometheus.yml /etc/prometheus/prometheus.yml
 sudo cp infrastructure/prometheus-defaults /etc/default/prometheus
 
-# Install Prometheus systemd override (enables remote-write-receiver for Tempo)
+# Install Prometheus systemd override (runs the upstream binary from /usr/local/bin)
 sudo mkdir -p /etc/systemd/system/prometheus.service.d
 sudo cp infrastructure/prometheus-systemd-override.conf /etc/systemd/system/prometheus.service.d/override.conf
 
