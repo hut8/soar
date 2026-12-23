@@ -82,6 +82,7 @@ pub mod payments_repo;
 pub mod persistent_queue;
 pub mod pilots;
 pub mod pilots_repo;
+pub mod pipeline_status;
 pub mod postgis_functions;
 pub mod protocol;
 pub mod push_notification_sender;

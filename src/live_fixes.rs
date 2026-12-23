@@ -9,6 +9,8 @@ use tracing::Instrument;
 use tracing::{error, info, warn};
 
 use crate::connection_status::{BrowserConnectionStatus, ConnectionStatus};
+use crate::pipeline_status::{PipelineHeartbeat, browser_status, get_pipeline_topic};
+use chrono::Utc;
 
 /// Get the topic prefix based on the environment
 fn get_topic_prefix() -> &'static str {
@@ -96,25 +98,51 @@ impl LiveFixService {
         Ok(service)
     }
 
-    /// Subscribe to connection status updates from ingest
+    /// Track ingest's connection status and `run`'s pipeline heartbeat, and
+    /// keep the browser-facing status up to date. Freshness is rechecked on a
+    /// timer so a stalled pipeline shows even when no messages arrive at all.
     async fn start_status_subscription(&self) {
-        let topic = get_status_topic();
-        let status_tx = self.status_tx.clone();
+        #[derive(Default)]
+        struct StatusInputs {
+            ingest: ConnectionStatus,
+            heartbeat: Option<PipelineHeartbeat>,
+        }
 
-        match self.nats_client.subscribe(topic).await {
+        let inputs = Arc::new(std::sync::Mutex::new(StatusInputs::default()));
+
+        // Recompute the browser status and notify watchers only if it changed
+        let recompute = {
+            let inputs = inputs.clone();
+            let status_tx = self.status_tx.clone();
+            move || {
+                let new_status = {
+                    let inputs = inputs.lock().unwrap_or_else(|e| e.into_inner());
+                    browser_status(&inputs.ingest, inputs.heartbeat.as_ref(), Utc::now())
+                };
+                status_tx.send_if_modified(|current| {
+                    if *current == new_status {
+                        false
+                    } else {
+                        *current = new_status;
+                        true
+                    }
+                });
+            }
+        };
+
+        let status_topic = get_status_topic();
+        match self.nats_client.subscribe(status_topic).await {
             Ok(mut subscriber) => {
-                info!("Subscribed to connection status on {}", topic);
-
+                info!("Subscribed to connection status on {}", status_topic);
+                let inputs = inputs.clone();
+                let recompute = recompute.clone();
                 tokio::spawn(async move {
                     while let Some(msg) = subscriber.next().await {
                         match serde_json::from_slice::<ConnectionStatus>(&msg.payload) {
                             Ok(full_status) => {
-                                let browser_status = BrowserConnectionStatus::from(&full_status);
-                                if status_tx.send(browser_status).is_err() {
-                                    // All receivers dropped, stop the task
-                                    warn!("Status receivers dropped, stopping status subscription");
-                                    break;
-                                }
+                                inputs.lock().unwrap_or_else(|e| e.into_inner()).ingest =
+                                    full_status;
+                                recompute();
                             }
                             Err(e) => {
                                 warn!("Failed to parse connection status message: {}", e);
@@ -131,6 +159,46 @@ impl LiveFixService {
                 );
             }
         }
+
+        let pipeline_topic = get_pipeline_topic();
+        match self.nats_client.subscribe(pipeline_topic).await {
+            Ok(mut subscriber) => {
+                info!("Subscribed to pipeline heartbeat on {}", pipeline_topic);
+                let inputs = inputs.clone();
+                let recompute = recompute.clone();
+                tokio::spawn(async move {
+                    while let Some(msg) = subscriber.next().await {
+                        match serde_json::from_slice::<PipelineHeartbeat>(&msg.payload) {
+                            Ok(heartbeat) => {
+                                inputs.lock().unwrap_or_else(|e| e.into_inner()).heartbeat =
+                                    Some(heartbeat);
+                                recompute();
+                            }
+                            Err(e) => {
+                                warn!("Failed to parse pipeline heartbeat message: {}", e);
+                            }
+                        }
+                    }
+                    warn!("Pipeline heartbeat subscription ended");
+                });
+            }
+            Err(e) => {
+                warn!(
+                    "Failed to subscribe to pipeline heartbeat (sources will show no data): {}",
+                    e
+                );
+            }
+        }
+
+        // Age out freshness when heartbeats stop or stop advancing
+        tokio::spawn(async move {
+            let mut interval = tokio::time::interval(std::time::Duration::from_secs(10));
+            interval.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Skip);
+            loop {
+                interval.tick().await;
+                recompute();
+            }
+        });
     }
 
     /// Get a receiver for status updates

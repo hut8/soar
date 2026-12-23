@@ -10,6 +10,7 @@ use serde::{Deserialize, Serialize};
 use std::sync::Arc;
 use tokio::sync::RwLock;
 use tracing::{info, warn};
+use ts_rs::TS;
 
 /// Get the status topic based on environment
 fn get_status_topic() -> &'static str {
@@ -29,20 +30,20 @@ pub struct ConnectionStatus {
     pub timestamp: String,
 }
 
-/// Simplified connection status sent to browser clients (no endpoint details)
-#[derive(Clone, Debug, Serialize, Deserialize, Default)]
+/// Simplified connection status sent to browser clients (no endpoint details).
+/// Built by [`crate::pipeline_status::browser_status`].
+#[derive(Clone, Debug, Serialize, Deserialize, Default, PartialEq, Eq, TS)]
+#[ts(export, export_to = "../web/src/lib/types/generated/")]
+#[serde(rename_all = "camelCase")]
 pub struct BrowserConnectionStatus {
+    /// Ingest is connected to APRS-IS
     pub ogn: bool,
+    /// Ingest is connected to at least one ADS-B feed
     pub adsb: bool,
-}
-
-impl From<&ConnectionStatus> for BrowserConnectionStatus {
-    fn from(status: &ConnectionStatus) -> Self {
-        Self {
-            ogn: status.ogn_connected,
-            adsb: status.adsb_connected,
-        }
-    }
+    /// OGN is connected and `run` has recently processed OGN data
+    pub ogn_fresh: bool,
+    /// ADS-B is connected and `run` has recently processed ADS-B data
+    pub adsb_fresh: bool,
 }
 
 /// Publisher for connection status updates to NATS

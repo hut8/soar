@@ -32,6 +32,7 @@ mod tests {
     use crate::airspace::{
         AirspaceClass, AirspaceGeoJson, AirspaceProperties, AirspaceSource, AirspaceType,
     };
+    use crate::connection_status::BrowserConnectionStatus;
     use crate::coverage::{CoverageHexFeature, CoverageHexProperties};
     use crate::fixes::{Fix, FixWithAircraftInfo};
     use crate::flights::FlightState;
@@ -61,6 +62,8 @@ mod tests {
 
         // Calling export() generates the .ts files
         Fix::export(&cfg).expect("Failed to export Fix type");
+        BrowserConnectionStatus::export(&cfg)
+            .expect("Failed to export BrowserConnectionStatus type");
         FixWithAircraftInfo::export(&cfg).expect("Failed to export FixWithAircraftInfo type");
         AircraftView::export(&cfg).expect("Failed to export AircraftView type");
         ModelDataView::export(&cfg).expect("Failed to export ModelDataView type");

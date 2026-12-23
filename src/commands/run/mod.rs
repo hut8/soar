@@ -439,6 +439,11 @@ pub async fn handle_run(
     });
     info!("Spawned envelope router task");
 
+    // Track end-to-end freshness per source and publish it for the web
+    // process's live status indicator
+    let pipeline_freshness = soar::pipeline_status::PipelineFreshness::new();
+    soar::pipeline_status::start_heartbeat_publisher(&nats_url, pipeline_freshness.clone()).await;
+
     // Spawn OGN intake queue workers (only if APRS is enabled)
     if let Some((_, ogn_intake_rx)) = ogn_intake_opt.as_ref() {
         workers::spawn_ogn_intake_workers(
@@ -449,6 +454,7 @@ pub async fn handle_run(
             &receiver_position_processor,
             &server_status_processor,
             OGN_INTAKE_WORKERS,
+            &pipeline_freshness,
         );
     }
 
@@ -464,6 +470,7 @@ pub async fn handle_run(
             beast_repo_clone,
             &fix_processor,
             beast_accumulator,
+            &pipeline_freshness,
         );
     }
 
@@ -477,6 +484,7 @@ pub async fn handle_run(
             sbs_repo,
             &fix_processor,
             sbs_accumulator,
+            &pipeline_freshness,
         );
     }
 

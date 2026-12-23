@@ -251,22 +251,25 @@
 				<AppBar.Headline class="flex items-center justify-center">
 					<!-- WebSocket Status Indicator -->
 					<div class="hidden lg:flex">
-						{#if $websocketStatus.connected}
+						{#if $websocketStatus.connected && ($websocketStatus.connectionSources.ognFresh || $websocketStatus.connectionSources.adsbFresh)}
+							<!-- Live only when data is actually flowing end to end, not just when ingest is connected -->
 							{@const sources = $websocketStatus.connectionSources}
 							{@const label =
-								sources.ogn && sources.adsb
+								sources.ognFresh && sources.adsbFresh
 									? 'Live - ADSB+OGN'
-									: sources.adsb
+									: sources.adsbFresh
 										? 'Live - ADSB'
-										: sources.ogn
-											? 'Live - OGN'
-											: 'Live'}
+										: 'Live - OGN'}
+							{@const stalled = [
+								sources.ogn && !sources.ognFresh ? 'OGN' : null,
+								sources.adsb && !sources.adsbFresh ? 'ADS-B' : null
+							].filter(Boolean)}
 							{@const delay = $websocketStatus.delayMs}
 							<div
 								class="flex items-center space-x-1 rounded bg-white/90 px-2 py-1 text-success-700 shadow-sm dark:bg-success-500/20 dark:text-success-400"
 								title="{label} - WebSocket connected{delay !== null
 									? `, feed delay: ${formatDelay(delay)}`
-									: ''}"
+									: ''}{stalled.length > 0 ? `. No recent data from ${stalled.join(' or ')}` : ''}"
 							>
 								<Wifi size={16} />
 								<span class="text-xs font-medium">{label}</span>
@@ -277,6 +280,21 @@
 									</span>
 								{/if}
 								<RadarLoader />
+							</div>
+						{:else if $websocketStatus.connected}
+							{@const sources = $websocketStatus.connectionSources}
+							{@const connected = [
+								sources.ogn ? 'OGN' : null,
+								sources.adsb ? 'ADS-B' : null
+							].filter(Boolean)}
+							<div
+								class="flex items-center space-x-1 rounded bg-white/90 px-2 py-1 text-warning-700 shadow-sm dark:bg-warning-500/20 dark:text-warning-400"
+								title={connected.length > 0
+									? `Connected to ${connected.join(' and ')}, but no aircraft data has been processed in the last 2 minutes`
+									: 'Not connected to any aircraft data feed'}
+							>
+								<AlertCircle size={16} />
+								<span class="text-xs font-medium">No live data</span>
 							</div>
 						{:else if $websocketStatus.reconnecting}
 							<div

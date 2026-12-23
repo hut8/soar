@@ -1,15 +1,14 @@
 import { browser, dev } from '$app/env';
-import type { Aircraft, FixWithExtras, AircraftSearchResponse } from '$lib/types';
+import type {
+	Aircraft,
+	BrowserConnectionStatus,
+	FixWithExtras,
+	AircraftSearchResponse
+} from '$lib/types';
 import { AircraftRegistry } from './AircraftRegistry';
 import { getLogger } from '$lib/logging';
 
 const logger = getLogger(['soar', 'FixFeed']);
-
-// Connection sources status from backend
-export interface ConnectionSources {
-	ogn: boolean;
-	adsb: boolean;
-}
 
 // Event types for subscribers
 export type FixFeedEvent =
@@ -18,7 +17,7 @@ export type FixFeedEvent =
 	| { type: 'connection_error'; error: Event }
 	| { type: 'fix_received'; fix: FixWithExtras }
 	| { type: 'aircraft_received'; aircraft: Aircraft }
-	| { type: 'connection_status'; status: ConnectionSources }
+	| { type: 'connection_status'; status: BrowserConnectionStatus }
 	| { type: 'subscription_added'; aircraftId: string }
 	| { type: 'subscription_removed'; aircraftId: string }
 	| { type: 'reconnecting'; attempt: number };
@@ -211,7 +210,9 @@ export class FixFeed {
 							type: 'connection_status',
 							status: {
 								ogn: rawMessage.ogn ?? false,
-								adsb: rawMessage.adsb ?? false
+								adsb: rawMessage.adsb ?? false,
+								ognFresh: rawMessage.ognFresh ?? false,
+								adsbFresh: rawMessage.adsbFresh ?? false
 							}
 						});
 					} else {
