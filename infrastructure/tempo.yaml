@@ -1,3 +1,8 @@
+# Tempo 3.x monolithic (single binary) config.
+# Tempo 3 removed the ingester and compactor: in monolithic mode the live-store
+# and backend scheduler/worker run in-process and need no extra configuration.
+stream_over_http_enabled: true
+
 server:
   http_listen_address: 127.0.0.1
   http_listen_port: 3200
@@ -16,18 +21,19 @@ memberlist:
     - "127.0.0.1"
   bind_port: 7946
 
-ingester:
-  lifecycler:
-    address: 127.0.0.1
-    ring:
-      kvstore:
-        store: inmemory
-      replication_factor: 1
-  trace_idle_period: 10s
-  max_block_bytes: 104857600
-  max_block_duration: 5m
+# Keep all of Tempo's local state under /var/lib/tempo (the defaults are under /var/tempo,
+# which the tempo user cannot write to)
+live_store:
+  wal:
+    path: /var/lib/tempo/live-store/traces
+  shutdown_marker_dir: /var/lib/tempo/live-store/shutdown-marker
 
-# Metrics generator for TraceQL metrics queries
+backend_scheduler:
+  local_work_path: /var/lib/tempo/backend-scheduler
+
+# Metrics generator for service graphs and span metrics.
+# The local-blocks processor was removed in Tempo 3; TraceQL metrics are served from
+# blocks built by the live-store instead.
 metrics_generator:
   ring:
     kvstore:
@@ -39,19 +45,11 @@ metrics_generator:
     span_metrics:
       dimensions:
         - service.namespace
-    local_blocks:
-      filter_server_spans: false
   storage:
     path: /var/lib/tempo/generator/wal
     remote_write:
       - url: http://127.0.0.1:9090/api/v1/write
         send_exemplars: true
-  traces_storage:
-    path: /var/lib/tempo/generator/traces
-
-compactor:
-  compaction:
-    block_retention: 168h  # 7 days
 
 storage:
   trace:
@@ -63,6 +61,8 @@ storage:
 
 overrides:
   defaults:
+    compaction:
+      block_retention: 168h  # 7 days
     ingestion:
       rate_limit_bytes: 15000000
       burst_size_bytes: 20000000
@@ -70,4 +70,3 @@ overrides:
       processors:
         - service-graphs
         - span-metrics
-        - local-blocks
