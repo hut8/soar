@@ -126,10 +126,12 @@ import type { AirspaceSource } from './generated/AirspaceSource';
 // Import auto-generated club view type from Rust
 import type { ClubView } from './generated/ClubView';
 import type { TowFeeView } from './generated/TowFeeView';
+import type { BrowserConnectionStatus } from './generated/BrowserConnectionStatus';
 
 // Re-export all generated types for external use
 export type {
 	Aircraft,
+	BrowserConnectionStatus,
 	AircraftView,
 	AircraftCluster,
 	AircraftOrCluster,

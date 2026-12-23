@@ -30,6 +30,7 @@ The main real-time processing pipeline. Most critical tasks live here.
 | `src/commands/run/shutdown.rs` | | Shutdown handler | 1 | Listens for Ctrl+C, drains queues before exit |
 | `src/nats_publisher.rs` | 114 | NATS fix publisher | 1 | Publishes fixes to NATS for live WebSocket clients |
 | `src/archive_service.rs` | 63 | Archive file writer | 1 | Writes raw messages to daily log files |
+| `src/pipeline_status.rs` | 126 | Pipeline heartbeat publisher | 1 | Publishes newest processed OGN/ADS-B ingest timestamps to NATS every 10s for the live status indicator |
 | `src/flight_tracker/mod.rs` | 398 | Flight timeout checker | 1 | Periodically checks for timed-out flights (every 60s) |
 | `src/flight_tracker/mod.rs` | 418 | Aircraft state cleanup | 1 | Removes stale aircraft states (every hour) |
 
@@ -102,9 +103,11 @@ HTTP server and WebSocket handlers.
 |------|------|------|-------------|
 | `src/web.rs` | 583 | Process metrics task | Reports RSS/CPU metrics periodically |
 | `src/web.rs` | 586 | Analytics metrics task | Updates analytics summary gauges every 60s |
-| `src/live_fixes.rs` | 108 | NATS status subscription | Listens for connection status updates from NATS |
-| `src/live_fixes.rs` | 178 | Per-aircraft NATS subscription | Forwards NATS fixes for a specific aircraft to WebSocket broadcast |
-| `src/live_fixes.rs` | 234 | Per-area NATS subscription | Forwards NATS fixes for a geographic area to WebSocket broadcast |
+| `src/live_fixes.rs` | 139 | NATS status subscription | Listens for ingest connection status updates from NATS |
+| `src/live_fixes.rs` | 169 | NATS pipeline heartbeat subscription | Listens for `run`'s pipeline heartbeat from NATS |
+| `src/live_fixes.rs` | 194 | Status freshness ticker | Rechecks data freshness every 10s so a stalled pipeline shows even with no messages |
+| `src/live_fixes.rs` | 246 | Per-aircraft NATS subscription | Forwards NATS fixes for a specific aircraft to WebSocket broadcast |
+| `src/live_fixes.rs` | 302 | Per-area NATS subscription | Forwards NATS fixes for a geographic area to WebSocket broadcast |
 
 ### Per-request, short-lived
 

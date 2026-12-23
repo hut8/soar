@@ -1,17 +1,13 @@
 import { writable } from 'svelte/store';
 import { browser } from '$app/env';
 import { FixFeed } from '$lib/services/FixFeed';
-
-interface ConnectionSources {
-	ogn: boolean;
-	adsb: boolean;
-}
+import type { BrowserConnectionStatus } from '$lib/types';
 
 interface WebSocketStatus {
 	connected: boolean;
 	reconnecting: boolean;
 	error: string | null;
-	connectionSources: ConnectionSources;
+	connectionSources: BrowserConnectionStatus;
 	delayMs: number | null;
 }
 
@@ -27,7 +23,9 @@ const initialWebSocketStatus: WebSocketStatus = {
 	error: null,
 	connectionSources: {
 		ogn: false,
-		adsb: false
+		adsb: false,
+		ognFresh: false,
+		adsbFresh: false
 	},
 	delayMs: null
 };
@@ -68,7 +66,7 @@ if (browser) {
 					connected: false,
 					reconnecting: false,
 					error: null,
-					connectionSources: { ogn: false, adsb: false },
+					connectionSources: { ogn: false, adsb: false, ognFresh: false, adsbFresh: false },
 					delayMs: null
 				});
 				break;
