@@ -79,7 +79,8 @@ repos:
     hooks:
       - id: rust-test
         name: Run Rust tests
-        entry: bash -c 'export DATABASE_URL="${DATABASE_URL:-${TEST_DATABASE_URL:-postgres://postgres:postgres@localhost:5432/soar_test}}" && cargo test'
+        # PGGSSENCMODE: skip libpq's GSSAPI attempt, which is slow with a stale Kerberos ticket
+        entry: bash -c 'export PGGSSENCMODE=disable DATABASE_URL="${DATABASE_URL:-${TEST_DATABASE_URL:-postgres://postgres:postgres@localhost:5432/soar_test}}" && cargo test'
         language: system
         files: \.rs$
         pass_filenames: false

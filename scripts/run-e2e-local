@@ -27,6 +27,11 @@ cd "$REPO_ROOT"
 
 : "${TEST_DATABASE_URL:?TEST_DATABASE_URL must point at the test Postgres (see the header of this script)}"
 
+# The test database never uses Kerberos. With a stale Kerberos ticket, libpq's
+# default GSSAPI attempt adds about a second to every connection and can stall
+# long enough for the backend's pool to time out.
+export PGGSSENCMODE=disable
+
 E2E_DB="soar_e2e"
 BACKEND_PORT="${E2E_BACKEND_PORT:-61225}"
 MAILPIT_URL="${MAILPIT_URL:-http://localhost:8025}"
