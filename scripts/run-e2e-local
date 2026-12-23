@@ -83,10 +83,13 @@ for i in $(seq 1 60); do
     sleep 1
 done
 
-# Screenshot baselines are committed for Linux only (CI runs on Linux), so by
-# default run Playwright in the official Linux image matching our version. It
-# reaches the backend and Mailpit on this machine via host.docker.internal.
-# Set E2E_NATIVE=1 to run it directly on this machine instead.
+# Screenshot baselines are made in CI, so by default run Playwright in an image
+# built the same way as CI's (.github/soar-ci.Dockerfile: Ubuntu 22.04 and
+# `playwright install --with-deps chromium`), which gives the same fonts and
+# Chromium build. It's built for this machine's architecture because Chromium
+# crashes under amd64 emulation. It reaches the backend and Mailpit on this
+# machine via host.docker.internal. Set E2E_NATIVE=1 to run Playwright directly
+# on this machine instead (screenshots won't match the baselines).
 cd web
 if [ "${E2E_NATIVE:-0}" = "1" ]; then
     echo "==> Running Playwright natively"
@@ -95,7 +98,22 @@ if [ "${E2E_NATIVE:-0}" = "1" ]; then
         bunx playwright test "$@"
 else
     PW_VERSION="$(node -p "require('@playwright/test/package.json').version")"
-    PW_IMAGE="mcr.microsoft.com/playwright:v${PW_VERSION}-noble"
+    # Bump the -rN suffix when changing the Dockerfile below so it's rebuilt
+    PW_IMAGE="soar-e2e-playwright:${PW_VERSION}-r2"
+    if ! docker image inspect "$PW_IMAGE" > /dev/null 2>&1; then
+        echo "==> Building ${PW_IMAGE}"
+        docker build -t "$PW_IMAGE" --build-arg PLAYWRIGHT_VERSION="$PW_VERSION" - <<'DOCKERFILE'
+FROM ubuntu:22.04
+ARG PLAYWRIGHT_VERSION
+ENV DEBIAN_FRONTEND=noninteractive
+# fonts-dejavu-core: CI's image gets it via its build tools, and it's the
+# default sans-serif there; without it Chromium falls back to WenQuanYi
+RUN apt-get update && apt-get install -y curl ca-certificates fonts-dejavu-core \
+    && curl -fsSL https://deb.nodesource.com/setup_24.x | bash - \
+    && apt-get install -y nodejs && rm -rf /var/lib/apt/lists/*
+RUN npx playwright@${PLAYWRIGHT_VERSION} install --with-deps chromium
+DOCKERFILE
+    fi
     docker_mailpit_url="${MAILPIT_URL/localhost/host.docker.internal}"
     docker_mailpit_url="${docker_mailpit_url/127.0.0.1/host.docker.internal}"
     echo "==> Running Playwright in ${PW_IMAGE}"

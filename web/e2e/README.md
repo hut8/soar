@@ -53,7 +53,7 @@ git checkout -- schema.sql  # `soar migrate` rewrites it from the local database
 ./scripts/run-e2e-local e2e/auth/login.test.ts  # arguments go to `playwright test`
 ```
 
-Screenshot baselines are committed for Linux only, so the script runs Playwright in the official `mcr.microsoft.com/playwright` image matching our Playwright version. `E2E_NATIVE=1` runs it on the host instead, where screenshot tests fail for lack of baselines.
+Screenshot baselines come from CI, so the script runs Playwright in a local `soar-e2e-playwright` image built the same way as CI's (`.github/soar-ci.Dockerfile`: Ubuntu 22.04, `playwright install --with-deps chromium`, DejaVu fonts). It's built natively for your machine on first run, because Chromium crashes under amd64 emulation. To regenerate baselines, run `./scripts/run-e2e-local <test file> --update-snapshots=all`. `E2E_NATIVE=1` runs Playwright on the host instead, where screenshots won't match the baselines.
 
 ### Cleaning Up Orphaned Worker Databases
 
