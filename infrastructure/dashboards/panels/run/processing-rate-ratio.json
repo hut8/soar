@@ -3,7 +3,7 @@
     "type": "prometheus",
     "uid": "prometheus"
   },
-  "description": "Ratio of data-time processed per wall-clock second. >1 means catching up, <1 means falling behind, =1 means keeping pace.",
+  "description": "Seconds of data processed per wall-clock second: 1 - deriv(lag) over a 15m window. >1 means catching up, <1 means falling behind, 1 means keeping pace.",
   "fieldConfig": {
     "defaults": {
       "color": {
@@ -86,7 +86,7 @@
         "uid": "prometheus"
       },
       "editorMode": "code",
-      "expr": "clamp(avg_over_time(socket_router_processing_rate_ratio{component=\"run\",environment=\"$environment\"}[5m]), 0, 10)",
+      "expr": "clamp(1 - deriv(socket_router_lag_seconds{component=\"run\",environment=\"$environment\"}[15m]), 0, 20)",
       "legendFormat": "Processing Rate Ratio",
       "range": true,
       "refId": "A"
