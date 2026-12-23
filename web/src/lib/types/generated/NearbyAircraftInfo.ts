@@ -13,4 +13,6 @@ export type NearbyAircraftInfo = {
   groundSpeedKnots: number | null;
   distanceMeters: number;
   lastFixAt: string | null;
+  climbFpm: number | null;
+  trackDegrees: number | null;
 };

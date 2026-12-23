@@ -26,46 +26,34 @@ Our E2E tests use **Playwright** to test the application in real browsers (Chrom
 
 ## Test Database Setup
 
-E2E tests use **per-worker database isolation** for true test independence. Each Playwright worker gets its own isolated database cloned from a template.
+All Playwright workers share one seeded database and one `soar web` backend. Tests keep their data apart with unique identifiers (timestamps, UUIDs, unique emails). CI starts the backend in `.github/workflows/ci.yml`; locally, `scripts/run-e2e-local` does the same.
 
-### How It Works
+### Running Locally
 
-1. **Template Database** (`soar_test_template`): Created once with schema and seed data
-2. **Worker Databases** (`soar_test_worker_0`, `soar_test_worker_1`, etc.): Cloned from template for each worker
-3. **Worker Servers**: Each worker starts its own web server on a unique port (5000, 5001, 5002, etc.)
-4. **Automatic Cleanup**: Worker databases are dropped after tests complete
+`scripts/run-e2e-local` builds the frontend and backend, recreates a `soar_e2e` database from `soar_test_template`, seeds it, starts `soar web` on port 61225, runs Playwright, and stops the backend. The pre-push `web-test` hook runs it.
 
-### Quick Setup (Recommended)
-
-The template database is created automatically when you run tests:
+It needs Postgres with CI's extensions and Mailpit. With Docker:
 
 ```bash
-cd web
-bun run test
+# CI's Postgres image (amd64-only, so emulated on Apple Silicon)
+docker run -d --platform linux/amd64 --name soar-test-postgres --restart unless-stopped \
+  -p 127.0.0.1:5433:5432 -e POSTGRES_USER=postgres -e POSTGRES_PASSWORD=postgres \
+  -e POSTGRES_DB=soar_test ghcr.io/hut8/postgis-timescaledb:latest
+docker run -d --name soar-test-mailpit --restart unless-stopped \
+  -p 127.0.0.1:8025:8025 -p 127.0.0.1:1025:1025 axllent/mailpit:latest
+
+export TEST_DATABASE_URL=postgres://postgres:postgres@127.0.0.1:5433/soar_test
+
+# Once, and again after adding migrations
+DATABASE_URL=$TEST_DATABASE_URL cargo run --bin soar -- migrate
+PGHOST=127.0.0.1 PGPORT=5433 ./scripts/setup-test-template.sh
+git checkout -- schema.sql  # `soar migrate` rewrites it from the local database
+
+./scripts/run-e2e-local                       # all tests
+./scripts/run-e2e-local e2e/auth/login.test.ts  # arguments go to `playwright test`
 ```
 
-The first time (or when using CI), Playwright's global setup will:
-
-1. Build the release binary
-2. Create `soar_test_template` database
-3. Run migrations on the template
-4. Seed the template with test data
-
-Each test worker then:
-
-1. Clones the template to create its own database
-2. Starts its own web server on a unique port
-3. Runs tests in complete isolation
-4. Cleans up its database when done
-
-### Manual Template Setup
-
-If you want to pre-create the template database:
-
-```bash
-./scripts/setup-test-template.sh
-../target/release/soar seed-test-data
-```
+Screenshot baselines are committed for Linux only, so the script runs Playwright in the official `mcr.microsoft.com/playwright` image matching our Playwright version. `E2E_NATIVE=1` runs it on the host instead, where screenshot tests fail for lack of baselines.
 
 ### Cleaning Up Orphaned Worker Databases
 

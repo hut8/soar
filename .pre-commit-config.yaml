@@ -36,7 +36,9 @@ repos:
 
       - id: web-test
         name: Run web tests (Playwright E2E)
-        entry: bash -c 'cd web && bun run test'
+        # Builds, seeds and starts a backend like CI; see the script for the
+        # Postgres and Mailpit it needs
+        entry: ./scripts/run-e2e-local
         language: system
         files: ^web/.*\.(js|ts|svelte)$
         pass_filenames: false
@@ -66,7 +68,7 @@ repos:
     hooks:
       - id: rust-clippy
         name: Run Clippy
-        entry: bash -c 'export DATABASE_URL="${DATABASE_URL:-postgres://postgres:postgres@localhost:5432/soar_test}" && cargo clippy --all-targets --all-features -- -D warnings'
+        entry: bash -c 'export DATABASE_URL="${DATABASE_URL:-${TEST_DATABASE_URL:-postgres://postgres:postgres@localhost:5432/soar_test}}" && cargo clippy --all-targets --all-features -- -D warnings'
         language: system
         files: \.rs$
         pass_filenames: false
@@ -77,7 +79,7 @@ repos:
     hooks:
       - id: rust-test
         name: Run Rust tests
-        entry: bash -c 'export DATABASE_URL="${DATABASE_URL:-postgres://postgres:postgres@localhost:5432/soar_test}" && cargo test'
+        entry: bash -c 'export DATABASE_URL="${DATABASE_URL:-${TEST_DATABASE_URL:-postgres://postgres:postgres@localhost:5432/soar_test}}" && cargo test'
         language: system
         files: \.rs$
         pass_filenames: false
