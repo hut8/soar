@@ -1,0 +1,108 @@
+#!/usr/bin/env bash
+#
+# Run the Playwright E2E tests locally the way CI does: build the frontend and
+# backend, seed a fresh database, start `soar web`, run the tests, then stop the
+# backend. Used by the pre-push `web-test` hook.
+#
+# Requires:
+#   - Postgres with the CI extensions and a migrated soar_test_template
+#     (scripts/setup-test-template.sh), reachable via TEST_DATABASE_URL
+#   - Mailpit on localhost:1025 (SMTP) and localhost:8025 (API), or MAILPIT_URL
+#
+# Example Docker setup (the CI image is amd64-only, so it runs emulated on arm64):
+#   docker run -d --platform linux/amd64 --name soar-test-postgres --restart unless-stopped \
+#     -p 127.0.0.1:5433:5432 -e POSTGRES_USER=postgres -e POSTGRES_PASSWORD=postgres \
+#     -e POSTGRES_DB=soar_test ghcr.io/hut8/postgis-timescaledb:latest
+#   docker run -d --name soar-test-mailpit --restart unless-stopped \
+#     -p 127.0.0.1:8025:8025 -p 127.0.0.1:1025:1025 axllent/mailpit:latest
+#   export TEST_DATABASE_URL=postgres://postgres:postgres@127.0.0.1:5433/soar_test
+#
+# Any arguments are passed to `playwright test`. Requires Docker unless
+# E2E_NATIVE=1 (native runs have no screenshot baselines on macOS).
+
+set -euo pipefail
+
+REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$REPO_ROOT"
+
+: "${TEST_DATABASE_URL:?TEST_DATABASE_URL must point at the test Postgres (see the header of this script)}"
+
+E2E_DB="soar_e2e"
+BACKEND_PORT="${E2E_BACKEND_PORT:-61225}"
+MAILPIT_URL="${MAILPIT_URL:-http://localhost:8025}"
+TEST_USER_EMAIL="${TEST_USER_EMAIL:-test@example.com}"
+TEST_USER_PASSWORD="${TEST_USER_PASSWORD:-testpassword123}"
+
+# postgres://user:pass@host:port/db -> same server, other database
+base_url="${TEST_DATABASE_URL%/*}"
+ADMIN_URL="${base_url}/postgres"
+E2E_DATABASE_URL="${base_url}/${E2E_DB}"
+
+if ! curl -sf "${MAILPIT_URL}/api/v1/info" > /dev/null; then
+    echo "Mailpit is not reachable at ${MAILPIT_URL}" >&2
+    exit 1
+fi
+
+echo "==> Recreating ${E2E_DB} from soar_test_template"
+psql "$ADMIN_URL" -q -v ON_ERROR_STOP=1 \
+    -c "DROP DATABASE IF EXISTS ${E2E_DB} WITH (FORCE);" \
+    -c "CREATE DATABASE ${E2E_DB} TEMPLATE soar_test_template;"
+
+echo "==> Building frontend"
+(cd web && bun run build)
+
+# The backend embeds web/build, so it must be built after the frontend
+echo "==> Building backend"
+cargo build --bin soar
+
+echo "==> Seeding test data"
+DATABASE_URL="$E2E_DATABASE_URL" TEST_USER_EMAIL="$TEST_USER_EMAIL" \
+    TEST_USER_PASSWORD="$TEST_USER_PASSWORD" SEED_COUNT=20 \
+    ./target/debug/soar seed-test-data
+
+echo "==> Starting backend on port ${BACKEND_PORT}"
+BACKEND_LOG="$(mktemp -t soar-e2e-backend.XXXXXX)"
+DATABASE_URL="$E2E_DATABASE_URL" SENTRY_DSN='' SOAR_ENV=test \
+    JWT_SECRET=test-jwt-secret-for-e2e-tests-only \
+    SMTP_SERVER=localhost SMTP_PORT=1025 SMTP_USERNAME=test SMTP_PASSWORD=test \
+    FROM_EMAIL=test@soar.local FROM_NAME="SOAR Test" \
+    BASE_URL="http://localhost:${BACKEND_PORT}" \
+    ./target/debug/soar web --port "$BACKEND_PORT" --interface 127.0.0.1 > "$BACKEND_LOG" 2>&1 &
+BACKEND_PID=$!
+trap 'kill "$BACKEND_PID" 2>/dev/null || true' EXIT
+
+for i in $(seq 1 60); do
+    if curl -sf "http://127.0.0.1:${BACKEND_PORT}/health" > /dev/null; then
+        break
+    fi
+    if ! kill -0 "$BACKEND_PID" 2>/dev/null || [ "$i" -eq 60 ]; then
+        echo "Backend failed to start; log: ${BACKEND_LOG}" >&2
+        tail -50 "$BACKEND_LOG" >&2
+        exit 1
+    fi
+    sleep 1
+done
+
+# Screenshot baselines are committed for Linux only (CI runs on Linux), so by
+# default run Playwright in the official Linux image matching our version. It
+# reaches the backend and Mailpit on this machine via host.docker.internal.
+# Set E2E_NATIVE=1 to run it directly on this machine instead.
+cd web
+if [ "${E2E_NATIVE:-0}" = "1" ]; then
+    echo "==> Running Playwright natively"
+    PLAYWRIGHT_BASE_URL="http://localhost:${BACKEND_PORT}" MAILPIT_URL="$MAILPIT_URL" \
+        TEST_USER_EMAIL="$TEST_USER_EMAIL" TEST_USER_PASSWORD="$TEST_USER_PASSWORD" \
+        bunx playwright test "$@"
+else
+    PW_VERSION="$(node -p "require('@playwright/test/package.json').version")"
+    PW_IMAGE="mcr.microsoft.com/playwright:v${PW_VERSION}-noble"
+    docker_mailpit_url="${MAILPIT_URL/localhost/host.docker.internal}"
+    docker_mailpit_url="${docker_mailpit_url/127.0.0.1/host.docker.internal}"
+    echo "==> Running Playwright in ${PW_IMAGE}"
+    docker run --rm --ipc=host --add-host=host.docker.internal:host-gateway \
+        -v "$PWD:/web" -w /web \
+        -e PLAYWRIGHT_BASE_URL="http://host.docker.internal:${BACKEND_PORT}" \
+        -e MAILPIT_URL="$docker_mailpit_url" \
+        -e TEST_USER_EMAIL="$TEST_USER_EMAIL" -e TEST_USER_PASSWORD="$TEST_USER_PASSWORD" \
+        "$PW_IMAGE" node node_modules/@playwright/test/cli.js test "$@"
+fi

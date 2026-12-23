@@ -10,4 +10,8 @@ export type TrackerFlightInfo = {
   takeoffTime: string | null;
   departureAirport: string | null;
   durationSeconds: bigint | null;
+  towedByRegistration: string | null;
+  towedByAircraftModel: string | null;
+  towReleaseTime: string | null;
+  towReleaseAltitudeMslFt: number | null;
 };
