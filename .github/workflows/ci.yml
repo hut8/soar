@@ -300,6 +300,19 @@ jobs:
           AWS_REGION: us-east-1
         run: cargo nextest run
 
+      # The ts_export test above regenerates the TypeScript types from the Rust
+      # types. Fail if that changed anything, so stale types can't be merged.
+      - name: Check generated TypeScript types are committed
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          # Intent-to-add so newly generated files show up in the diff
+          git add -N web/src/lib/types/generated
+          if ! git diff --exit-code --stat -- web/src/lib/types/generated; then
+            echo "::error::Generated TypeScript types are out of date. Run 'cargo test ts_export' and commit web/src/lib/types/generated/."
+            git diff -- web/src/lib/types/generated
+            exit 1
+          fi
+
   build-release:
     name: Build Release Binary (Native Static musl)
     runs-on: ubuntu-22.04
