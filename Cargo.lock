@@ -5247,8 +5247,8 @@ dependencies = [
 
 [[package]]
 name = "ogn-parser"
-version = "0.3.17"
-source = "git+https://github.com/hut8/ogn-parser-rs?tag=v0.3.17#c5d6e701de28569432643262643b59d9bf4d7304"
+version = "0.3.18"
+source = "git+https://github.com/hut8/ogn-parser-rs?tag=v0.3.18#33179d95e60a3ff4288b15f9ef18f1708a22e12b"
 dependencies = [
  "chrono",
  "flat_projection",
