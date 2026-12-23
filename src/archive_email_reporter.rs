@@ -289,6 +289,19 @@ impl ArchiveReport {
             let mut dates: Vec<NaiveDate> = all_dates.into_iter().collect();
             dates.sort();
 
+            // Drop leading days with no rows in any table. These predate the oldest
+            // retained data (e.g. staging keeps only a few days) and just add blank rows.
+            // Zero days after the first day with data are kept so gaps stay visible.
+            let first_with_data = dates.iter().position(|date| {
+                self.daily_counts
+                    .values()
+                    .any(|counts| counts.iter().any(|dc| dc.date == *date && dc.count > 0))
+            });
+            let dates = match first_with_data {
+                Some(idx) => dates.split_off(idx),
+                None => Vec::new(),
+            };
+
             // Create rows for each date
             for date in dates {
                 html.push_str(&format!(
@@ -552,5 +565,67 @@ pub fn send_archive_email_report(
             tracing::warn!("Failed to send archive email report: {}", e);
             Err(anyhow::anyhow!("Failed to send email: {}", e))
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn day(d: u32) -> NaiveDate {
+        NaiveDate::from_ymd_opt(2026, 12, d).unwrap()
+    }
+
+    fn counts(values: &[(u32, i64)]) -> Vec<DailyCount> {
+        values
+            .iter()
+            .map(|&(d, count)| DailyCount {
+                date: day(d),
+                count,
+                archived: false,
+            })
+            .collect()
+    }
+
+    fn report_with(daily: Vec<(&str, Vec<DailyCount>)>) -> ArchiveReport {
+        let mut report = ArchiveReport::new();
+        for (name, c) in daily {
+            report.add_table(TableArchiveMetrics {
+                table_name: name.to_string(),
+                rows_deleted: 0,
+                file_path: String::new(),
+                file_size_bytes: 0,
+                duration_secs: 0.0,
+                oldest_remaining: None,
+            });
+            report.add_daily_counts(name.to_string(), c);
+        }
+        report
+    }
+
+    #[test]
+    fn analytics_skips_leading_days_with_no_data() {
+        let report = report_with(vec![
+            ("fixes", counts(&[(1, 0), (2, 0), (3, 5), (4, 0), (5, 7)])),
+            ("flights", counts(&[(1, 0), (2, 0), (3, 0), (4, 0), (5, 1)])),
+        ]);
+        let html = report.to_html();
+
+        assert!(!html.contains("2026-12-01"));
+        assert!(!html.contains("2026-12-02"));
+        assert!(html.contains("2026-12-03"));
+        // A zero day after data starts is kept so gaps stay visible
+        assert!(html.contains("2026-12-04"));
+        assert!(html.contains("2026-12-05"));
+    }
+
+    #[test]
+    fn analytics_with_no_data_has_no_date_rows() {
+        let report = report_with(vec![("fixes", counts(&[(1, 0), (2, 0)]))]);
+        let html = report.to_html();
+
+        assert!(html.contains("<h2>Analytics</h2>"));
+        assert!(!html.contains("2026-12-01"));
+        assert!(!html.contains("2026-12-02"));
     }
 }
