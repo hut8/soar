@@ -359,6 +359,11 @@ impl AprsClient {
         let mut local_message_count: u64 = 0;
         let mut local_interval_messages: u64 = 0;
         let mut local_interval_start = std::time::Instant::now();
+        // Whether health has been flushed since connecting. Can't use
+        // `local_message_count == 1` for this: it resets on every flush, so
+        // that check flushed on every message and set aprs.message_rate to
+        // 1 / (time since the previous line), reporting ~1M msg/s.
+        let mut flushed_since_connect = false;
 
         loop {
             line_buffer.clear();
@@ -471,10 +476,11 @@ impl AprsClient {
                                             // readiness checks don't report stale until first
                                             // periodic flush (the /ready endpoint uses a 30s
                                             // threshold on last_message_time).
-                                            let should_flush = local_message_count == 1
+                                            let should_flush = !flushed_since_connect
                                                 || last_stats_log.elapsed().as_secs() >= 10;
 
                                             if should_flush {
+                                                flushed_since_connect = true;
                                                 let elapsed =
                                                     local_interval_start.elapsed().as_secs_f64();
                                                 if elapsed > 0.0 {
